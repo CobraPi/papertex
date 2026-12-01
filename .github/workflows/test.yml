@@ -27,11 +27,13 @@ jobs:
       - name: Generate plugins
         run: npm run generate:plugins
 
+      - name: Check generated config is up to date
+        run: |
+          npm run generate:configs
+          git diff --exit-code --stat -- userdata.json userdata.local.json userdata.mobile.json userdata.local.mobile.json plugins.config.js public/manifest.json vite.config.ts
+
       - name: Run tests
         run: npm run test:ci
 
-      - name: Upload coverage
-        if: always()
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./coverage/lcov.info
+      - name: Type-check
+        run: npx tsc --noEmit

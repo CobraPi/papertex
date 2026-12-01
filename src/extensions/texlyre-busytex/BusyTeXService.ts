@@ -22,16 +22,15 @@ import { findCompileArtifact } from '../../utils/compilerUtils';
 
 const moduleLog = createNamedLogger('BusyTeXService');
 
+// PaperTeX serves every package beyond this base bundle on demand from
+// static files (see the texlive-static scripts), so the larger preloaded
+// bundles are not shipped.
 export const BUSYTEX_BUNDLE_URLS: Record<string, string> = {
 	basic: `${__BASE_PATH__}/core/busytex/texlive-basic.js`,
-	recommended: `${__BASE_PATH__}/core/busytex/texlive-recommended.js`,
-	extra: `${__BASE_PATH__}/core/busytex/texlive-extra.js`,
 };
 
 export const BUSYTEX_BUNDLE_LABELS: Record<string, string> = {
 	basic: 'TeX Live Basic (~90 MB)',
-	recommended: 'TeX Live Recommended (~200 MB)',
-	extra: 'TeX Live Extra (~340 MB)',
 };
 
 const REMOTE_FILES_DIR = `${BUSYTEX_CACHE_DIR}/remote`;

@@ -83,6 +83,11 @@ class AuthService {
 				}
 			}
 
+			// PaperTeX has no accounts: make sure the local workspace exists.
+			if (!this.currentUser) {
+				await this.createLocalUser();
+			}
+
 			// Run cleanup on initialization
 			this.cleanupExpiredGuests();
 		} catch (error) {
@@ -115,6 +120,29 @@ class AuthService {
 	isGuestExpired(user: User | null): boolean {
 		if (!user || !this.isGuestUser(user) || !user.expiresAt) return false;
 		return Date.now() > user.expiresAt;
+	}
+
+	/**
+	 * PaperTeX runs without accounts: the first visit creates one local
+	 * user that never expires, so projects are never purged the way
+	 * upstream's 24-hour guests are.
+	 */
+	private async createLocalUser(): Promise<void> {
+		const userId = `local_${crypto.randomUUID()}`;
+		const now = Date.now();
+		const localUser: User = {
+			id: userId,
+			username: t('You'),
+			passwordHash: await this.hashPassword(crypto.randomUUID()),
+			createdAt: now,
+			lastLogin: now,
+			color: generateRandomColor(false),
+			colorLight: generateRandomColor(true),
+		};
+
+		await this.db?.put(this.USER_STORE, localUser);
+		this.currentUser = localUser;
+		localStorage.setItem('texlyre-current-user', userId);
 	}
 
 	async createGuestAccount(): Promise<User> {

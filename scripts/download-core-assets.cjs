@@ -107,7 +107,11 @@ async function extractTarGz(buffer, dest) {
 	await fs.writeFile(archivePath, buffer);
 
 	try {
-		await execAsync(`tar -xzf "${archivePath}" -C "${path.dirname(dest)}"`);
+		// GNU tar on Windows treats "D:\..." as a remote host unless told otherwise.
+		const forceLocal = process.platform === 'win32' ? '--force-local ' : '';
+		await execAsync(
+			`tar ${forceLocal}-xzf "${archivePath}" -C "${path.dirname(dest)}"`,
+		);
 	} finally {
 		await fs.remove(archivePath);
 	}

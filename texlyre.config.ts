@@ -1,59 +1,54 @@
 // texlyre.config.ts
 import type { TexlyreConfig } from '@/types/texlyre';
 
-const config: TexlyreConfig = {
-    title: 'TeXlyre',
-    tagline: 'A local-first LaTeX & Typst collaborative web editor',
-    url: 'https://texlyre.org',
-    baseUrl: '/texlyre/',
-    organizationName: 'texlyre',
-    projectName: 'texlyre',
-    favicon: '/favicon.ico',
+// Static, read-only copy of the TeX Live 2026 tree. Its layout mirrors the
+// lookup protocol of TeXlyre's TeX Live server (<format>/<filename>), so no
+// server is needed for packages that are not part of the preloaded bundle.
+const TEXLIVE_STATIC_ENDPOINT = 'https://r2.practicalwebtools.com/papertex/texlive/2026.1.0';
 
+const config: TexlyreConfig = {
+    title: 'PaperTeX',
+    tagline: 'A LaTeX editor that runs entirely in your browser',
+    url: 'https://practicalwebtools.com/craft-apps/papertex/',
+    baseUrl: '/craft-apps/papertex/',
+    organizationName: 'CobraPi',
+    projectName: 'papertex',
+    favicon: './favicon.svg',
 
     airgap: {
-        allowedDomains: [
-            'texlyre.github.io',
-            'texlyre.org',
-            'typst.org',
-        ],
-        allowedProtocols: [
-            'https:',
-            'http:',
-            // Collaboration is blocked by airgap but allow ws anyway
-            'wss:',
-            'ws:',
-        ],
+        allowedDomains: ['practicalwebtools.com', 'r2.practicalwebtools.com'],
+        allowedProtocols: ['https:', 'http:'],
     },
 
     pwa: {
         enabled: true,
         themeColor: {
-            light: '#fafafa',
-            dark: '#11191f',
-            fallback: '#11191f',
+            light: '#f8f7f4',
+            dark: '#1b1e27',
+            fallback: '#1b1e27',
         },
         manifest: './manifest.json',
         startUrl: './',
         backgroundColor: {
-            light: '#fafafa',
-            dark: '#11191f',
-            fallback: '#11191f',
+            light: '#f8f7f4',
+            dark: '#1b1e27',
+            fallback: '#1b1e27',
         },
         icons: [
             {
-                src: './assets/images/TeXlyre_notext_192.png',
-                sizes: '192x192',
-                type: 'image/png',
-                purpose: 'any maskable',
+                src: './assets/images/papertex-icon.svg',
+                sizes: 'any',
+                type: 'image/svg+xml',
+                purpose: 'any',
+            },
+            {
+                src: './assets/images/papertex-icon-maskable.svg',
+                sizes: 'any',
+                type: 'image/svg+xml',
+                purpose: 'maskable',
             },
         ],
         display: 'standalone',
-        // All of these are OPTIONAL; if omitted, the script will fall back
-        // to title & tagline.
-        // name: 'TeXlyre',
-        // shortName: 'TeXlyre',
-        // description: 'A local-first LaTeX & Typst collaborative web editor',
     },
 
     plugins: {
@@ -69,9 +64,29 @@ const config: TexlyreConfig = {
 
     // Overwrite priority is default < local < mobile for corresponding configs
     userdata: {
-        version: '1.3.5',
+        // Bump when a default in forceUpdate.settings changes: a different
+        // version from the one stored on a device re-applies those defaults.
+        version: '0.1.0',
         forceUpdate: {
-            settings: ['statusPageUrl', 'statusJsonUrl', 'themePlugin', 'fileSyncNotifications'],
+            // Settings whose default must win over whatever an earlier visit
+            // stored: the zero-server endpoints and engine choice.
+            settings: [
+                'statusPageUrl',
+                'statusJsonUrl',
+                'themePlugin',
+                'fileSyncNotifications',
+                'collabProviderType',
+                'collabSignalingServers',
+                'offlineForceCollabOffline',
+                'fileSyncEnable',
+                'fileSyncServerUrl',
+                'latexEngine',
+                'latexTexliveEndpoint',
+                'latexBusytexEndpoint',
+                'latexBusytexBundles',
+                'repositoryProxyUrl',
+                'templatesApiUrl',
+            ],
             properties: [],
         },
         default: {
@@ -82,25 +97,28 @@ const config: TexlyreConfig = {
                 canvasRendererEnable: true,
                 canvasRendererInitialZoom: '100',
                 canvasRendererTextSelection: true,
+                // No collaboration server: documents stay in local storage only.
                 collabAutoReconnect: false,
                 collabAwarenessTimeout: 30,
                 collabProviderType: 'webrtc',
-                collabSignalingServers: 'wss://ywebrtc.texlyre.org',
+                collabSignalingServers: '',
+                offlineForceCollabOffline: true,
                 editorAutoSaveDelay: 1000,
                 editorAutoSaveEnable: true,
                 editorFontFamily: 'monospace',
                 editorFontSize: 'lg',
                 editorShowLineNumbers: true,
-                editorSpellCheck: false,
+                editorSpellCheck: true,
                 editorSyntaxHighlighting: true,
                 editorThemeHighlights: 'auto',
+                // No file-transfer server (FilePizza).
                 fileSyncAutoInterval: 10,
                 fileSyncConflictResolution: 'prefer-latest',
-                fileSyncEnable: true,
+                fileSyncEnable: false,
                 fileSyncHoldTimeout: 30,
                 fileSyncNotifications: 'all',
                 fileSyncRequestTimeout: 60,
-                fileSyncServerUrl: 'https://filepizza.texlyre.org',
+                fileSyncServerUrl: '',
                 fileSysBackupAutoBackup: false,
                 fileSysBackupEnable: true,
                 fileTreeFilesystemDragDrop: true,
@@ -108,23 +126,27 @@ const config: TexlyreConfig = {
                 imageViewerAutoCenter: true,
                 imageViewerEnableFilters: true,
                 imageViewerQuality: 'high',
-                latexEngine: 'pdftex',
+                // BusyTeX engines only; SwiftLaTeX engines need a TeX Live 2020 server.
+                latexEngine: 'busytex-pdftex',
+                latexAutoCompileOnOpen: true,
                 latexDefaultFormat: 'pdf',  // 'canvas-pdf'
                 latexStoreCache: true,
                 latexStoreWorkingDirectory: false,
-                latexTexliveEndpoint: 'https://texlive.texlyre.org',
-                latexBusytexEndpoint: 'https://texlive2026.texlyre.org',
+                latexTexliveEndpoint: '',
+                latexBusytexEndpoint: TEXLIVE_STATIC_ENDPOINT,
+                // Smallest preloaded bundle; everything else loads on demand.
+                latexBusytexBundles: 'basic',
                 pdfRendererAnnotations: true,
                 pdfRendererEnable: true,
                 pdfRendererInitialZoom: '100',
                 pdfRendererTextSelection: true,
                 pdfViewerAutoScale: true,
                 pdfViewerRenderingQuality: 'high',
-                repositoryProxyUrl: 'https://proxy.texlyre.org/?url=',
+                repositoryProxyUrl: '',
                 latexSourcemapEnable: true,
-                statusJsonUrl: 'https://raw.githubusercontent.com/TeXlyre/upptime/master/status.json',
-                statusPageUrl: 'https://texlyre.org/upptime',
-                templatesApiUrl: 'https://texlyre.github.io/texlyre-templates/api/templates.json',
+                statusJsonUrl: '',
+                statusPageUrl: '',
+                templatesApiUrl: '/craft-apps/papertex/data/templates.json',
                 themePlugin: 'texlyre-compact-theme',
                 themeVariant: 'system',
                 typstAutoCompileOnOpen: false,
@@ -133,7 +155,7 @@ const config: TexlyreConfig = {
             },
             properties: {
                 global: {
-                    latexOutputCollapsed: true,
+                    latexOutputCollapsed: false,
                     latexOutputWidth: 700,
                     logVisualizerHeight: 600,
                     logVisualizerCollapsed: false,
@@ -144,8 +166,8 @@ const config: TexlyreConfig = {
                     sidebarCollapsed: false,
                     sidebarWidth: 502,
                     sourcemapShowFloatingButtons: true,
-                    themeToggleLight: "atom_light",
-                    themeToggleDark: "tomorrow_night_blue",
+                    themeToggleLight: 'atom_light',
+                    themeToggleDark: 'tomorrow_night_blue',
                     toolbarVisible: true,
                 },
             },
@@ -166,18 +188,8 @@ const config: TexlyreConfig = {
         },
         local: {
             settings: {
-                collabSignalingServers: 'ws://localhost:4444/',
-                fileSyncServerUrl: 'http://localhost:8080',
-                latexBusytexEndpoint: 'http://localhost:8070',
-                latexTexliveEndpoint: 'http://localhost:5004',
-                statusJsonUrl: '',
-                statusPageUrl: '',
-                themeVariant: 'dark',
-            },
-            properties: {
-                global: {
-                    pdfRendererScrollView: false,
-                },
+                latexBusytexEndpoint: 'http://localhost:8090',
+                themeVariant: 'light',
             },
         },
     },

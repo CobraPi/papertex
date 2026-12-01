@@ -49,8 +49,6 @@ export function useRegisterLatexSettings() {
 			}),
 			defaultValue: initialEngine,
 			options: [
-				{ label: t('pdfTeX (SwiftLaTeX / TeX Live 2020)'), value: 'pdftex' },
-				{ label: t('XeTeX (SwiftLaTeX / TeX Live 2020)'), value: 'xetex' },
 				{
 					label: t('pdfTeX (BusyTeX / TeX Live 2026)'),
 					value: 'busytex-pdftex',

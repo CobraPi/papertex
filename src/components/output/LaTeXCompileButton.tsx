@@ -53,11 +53,6 @@ interface LaTeXCompileButtonProps {
 	useSharedSettings?: boolean;
 }
 
-const SWIFT_ENGINES: Array<{ label: string; value: LaTeXEngine }> = [
-	{ label: 'pdfTeX (SwiftLaTeX)', value: 'pdftex' },
-	{ label: 'XeTeX (SwiftLaTeX)', value: 'xetex' },
-];
-
 const BUSYTEX_ENGINES: Array<{ label: string; value: LaTeXEngine }> = [
 	{ label: 'pdfTeX (BusyTeX)', value: 'busytex-pdftex' },
 	{ label: 'XeTeX (BusyTeX)', value: 'busytex-xetex' },
@@ -839,13 +834,6 @@ const LaTeXCompileButton: React.FC<LaTeXCompileButtonProps> = ({
 							className='ui-field-control'
 							disabled={isChangingEngine || isCompiling}
 						>
-							<optgroup label={t('SwiftLaTeX (TeX Live 2020)')}>
-								{SWIFT_ENGINES.map(({ label, value }) => (
-									<option key={value} value={value}>
-										{t(label)}
-									</option>
-								))}
-							</optgroup>
 							<optgroup label={t('BusyTeX (TeX Live 2026)')}>
 								{BUSYTEX_ENGINES.map(({ label, value }) => (
 									<option key={value} value={value}>

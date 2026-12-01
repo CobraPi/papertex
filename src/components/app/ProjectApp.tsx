@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@/i18n';
 import { createNamedLogger } from '@/logging';
 import { typesetterRegistryService } from '../../services/TypesetterRegistryService';
-import texlyreLogo from '../../assets/images/TeXlyre_notext.png';
+import papertexLogo from '../../assets/images/papertex-logo.svg';
 import { useAuth } from '../../hooks/useAuth';
 import { useProperties } from '../../hooks/useProperties';
 import { useWheelScroll } from '../../hooks/useWheelScroll';
@@ -1121,8 +1121,8 @@ const ProjectApp: React.FC<ProjectManagerProps> = ({
 				</div>
 
 				<div className='header-center'>
-					<a href='https://texlyre.org' target='_blank' rel='noreferrer'>
-						<img src={texlyreLogo} className='logo' alt={t('TeXlyre logo')} />
+					<a href='https://practicalwebtools.com/studio/latex-editor' target='_blank' rel='noreferrer'>
+						<img src={papertexLogo} className='logo' alt={t('PaperTeX logo')} />
 					</a>
 				</div>
 

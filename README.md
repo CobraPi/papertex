@@ -1,3 +1,69 @@
+# PaperTeX
+
+PaperTeX is a LaTeX editor that runs entirely in the browser. It is the LaTeX
+editor of [practicalwebtools.com](https://practicalwebtools.com/studio/latex-editor)
+and a fork of [TeXlyre](https://github.com/TeXlyre/texlyre) v0.14.1.
+
+## How it differs from TeXlyre
+
+- **No accounts.** The first visit creates one local workspace that never
+  expires. Nothing is stored on a server.
+- **No servers.** Collaboration stays local, and the file-transfer, proxy,
+  account-sync and status services are switched off in `texlyre.config.ts`.
+  Projects live in the browser and can be backed up to a folder, a ZIP, or a
+  Git repository the user supplies.
+- **Static TeX Live.** Only the base package bundle is preloaded. Every other
+  package, and the OpenType fonts XeTeX and LuaTeX use, is fetched on demand
+  from static files (see below).
+- **BusyTeX engines only**: pdfTeX, XeTeX and LuaTeX from TeX Live 2026.
+
+## License and source
+
+PaperTeX is licensed under the GNU Affero General Public License, version 3 or
+later, like TeXlyre. TeXlyre's copyright and license notices are retained in
+`LICENSE`. The complete corresponding source of the deployed app is this
+repository at the release tag shown in the app's footer.
+
+## Building
+
+```bash
+npm ci
+npm run dev       # local settings (userdata.local.json), served under /craft-apps/papertex/
+npm run build     # static bundle in dist/
+```
+
+`texlyre.config.ts` is the single source for the base path, settings, manifest
+and plugin list; `npm run generate:configs` regenerates the derived files.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes
+`papertex-web-<version>.zip` and its SHA-256.
+
+## Static TeX Live
+
+TeXlyre's BusyTeX engine asks a lookup server for any file that is not in the
+preloaded bundle:
+
+```
+GET <endpoint>/<format>/<filename>
+```
+
+The server only matches file names (case-insensitively, first match in the
+tree) and answers `404` otherwise, so every answer can be generated ahead of
+time and served from object storage. The build script lives with the site
+(`frontend/scripts/papertex/` in the practical-web-tools repository):
+
+- `texlive-static-build.mjs` turns a TeX Live `texmf-dist` tree into objects
+  named `<format>/<filename>`, in `ls-R` order, excluding documentation and
+  sources, and places the XeTeX/LuaTeX font index under every format.
+- `texlive-static-upload.mjs` uploads that directory.
+- `texlive-static-serve.mjs` serves it locally for testing.
+
+The endpoint is the `latexBusytexEndpoint` setting.
+
+---
+
+Everything below is TeXlyre's original README. It describes the architecture
+PaperTeX builds on; the hosted services it mentions are not used here.
+
 # TeXlyre
 
 A **[local-first](https://www.inkandswitch.com/essay/local-first/)** real-time [LaTeX](https://www.latex-project.org/) and [Typst](https://typst.app) collaboration platform with offline editing capabilities. Built with React, TypeScript, and Yjs for collaborative document editing.

@@ -3,7 +3,7 @@ import type React from 'react';
 import { useRef, useState } from 'react';
 
 import { t } from '@/i18n';
-import texlyreLogo from '../../assets/images/TeXlyre_notext.png';
+import papertexLogo from '../../assets/images/papertex-logo.svg';
 import { useSettings } from '../../hooks/useSettings';
 import Popover from './Popover';
 
@@ -37,12 +37,12 @@ const FooterLinks: React.FC<FooterLinksProps> = ({
 					•{' '}
 				</>
 			) : null}
-			<a href='https://texlyre.org/docs/intro' target='_blank' rel='noreferrer'>
+			<a href='https://practicalwebtools.com/studio/latex-editor' target='_blank' rel='noreferrer'>
 				{t('Documentation')}
 			</a>{' '}
 			•{' '}
 			<a
-				href='https://github.com/TeXlyre/texlyre'
+				href='https://github.com/CobraPi/papertex'
 				target='_blank'
 				rel='noreferrer'
 			>
@@ -67,8 +67,8 @@ const FooterLinks: React.FC<FooterLinksProps> = ({
 				{t('Privacy')}
 			</button>{' '}
 			•
-			<a href='https://texlyre.org' target='_blank' rel='noreferrer'>
-				<img src={texlyreLogo} className='logo' alt={t('TeXlyre logo')} />
+			<a href='https://practicalwebtools.com/studio/latex-editor' target='_blank' rel='noreferrer'>
+				<img src={papertexLogo} className='logo' alt={t('PaperTeX logo')} />
 			</a>{' '}
 			{`v${__APP_VERSION__}`}
 		</span>

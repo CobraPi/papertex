@@ -126,7 +126,7 @@ if (
 			if (registration.active) {
 				registration.active.postMessage({
 					type: 'CACHE_URLS',
-					urls: [`${BASE_PATH}/assets/images/TeXlyre_notext_192.png`],
+					urls: [`${BASE_PATH}/assets/images/papertex-icon.svg`],
 				});
 			}
 		} catch (error) {
@@ -184,7 +184,11 @@ function applyUserDataVersion(
 async function initUserData(): Promise<void> {
 	try {
 		const isMobile = isMobileDevice();
-		const userdataFile = isMobile ? 'userdata.mobile.json' : 'userdata.json';
+		// `npm run dev` points services at localhost through userdata.local.json.
+		const variant = import.meta.env.DEV ? '.local' : '';
+		const userdataFile = isMobile
+			? `userdata${variant}.mobile.json`
+			: `userdata${variant}.json`;
 
 		const response = await fetch(`${BASE_PATH}/${userdataFile}`);
 		const userData = await response.json();

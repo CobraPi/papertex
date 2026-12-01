@@ -1,0 +1,53 @@
+# .github/workflows/release.yml
+# Builds the static app and publishes it as a release zip. The
+# practicalwebtools.com build manifest pins the zip URL and its SHA-256.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.13.1
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run generate:configs && npm run build
+        env:
+          TEXLYRE_INCLUDE_OPTIONAL: '0'
+
+      - name: Package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Packages beyond the base bundle load on demand from static files,
+          # so the larger preloaded bundles and the unused SwiftLaTeX engines
+          # are left out of the artifact.
+          rm -f dist/core/busytex/texlive-recommended.* dist/core/busytex/texlive-extra.*
+          rm -rf dist/core/swiftlatex
+          mv dist "papertex-web-${version}"
+          zip -qr "papertex-web-${version}.zip" "papertex-web-${version}"
+          sha256sum "papertex-web-${version}.zip" | awk '{print $1}' > "papertex-web-${version}.zip.sha256"
+          echo "version=${version}" >> "$GITHUB_ENV"
+
+      - name: Upload
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            papertex-web-${{ env.version }}.zip
+            papertex-web-${{ env.version }}.zip.sha256
