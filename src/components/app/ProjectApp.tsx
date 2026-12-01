@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { t } from '@/i18n';
 import { createNamedLogger } from '@/logging';
+import { starterFileService } from '../../services/StarterFileService';
 import { typesetterRegistryService } from '../../services/TypesetterRegistryService';
 import papertexLogo from '../../assets/images/papertex-logo.svg';
 import { useAuth } from '../../hooks/useAuth';
@@ -751,6 +752,12 @@ const ProjectApp: React.FC<ProjectManagerProps> = ({
 			setError(null);
 
 			const newProject = await createProject(projectData);
+			if (projectData.type === 'latex' && newProject.docUrl) {
+				starterFileService.mark(
+					newProject.docUrl.replace(/^yjs:/, ''),
+					projectData.name,
+				);
+			}
 			setShowCreateModal(false);
 			await loadProjects();
 

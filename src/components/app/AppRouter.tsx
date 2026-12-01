@@ -12,6 +12,7 @@ import {
 import { createNamedLogger } from '@/logging';
 import { useAuth } from '../../hooks/useAuth';
 import { useDiskFiles } from '../../hooks/useDiskFiles';
+import { starterFileService } from '../../services/StarterFileService';
 import { collabService } from '../../services/CollabService';
 import { fileStoreService } from '../../services/FileStoreService';
 import {
@@ -193,6 +194,8 @@ const AppRouter: React.FC = () => {
 
 				if (params.newProjectFiles) {
 					await downloadAndExtractZip(params.newProjectFiles, projectId);
+				} else if ((params.newProjectType || 'latex') === 'latex') {
+					starterFileService.mark(projectId, params.newProjectName);
 				}
 
 				return newProject.docUrl;

@@ -32,6 +32,7 @@ import {
 	parseUrlFragments,
 	pushHash,
 } from '../../utils/urlUtils';
+import { starterFileService } from '../../services/StarterFileService';
 import { workspaceService } from '../../services/WorkspaceService';
 import { stripAnnotations } from '../../utils/fileCommentUtils';
 import {
@@ -495,6 +496,64 @@ const FileExplorer: React.FC<FileExplorerProps> = ({
 		setExpandedFolders(newExpandedFolders);
 	};
 
+	const findFileByPathInTree = (
+		nodes: FileNode[],
+		path: string,
+	): FileNode | null => {
+		for (const node of nodes) {
+			if (node.path === path && node.type === 'file') {
+				return node;
+			}
+			if (node.children) {
+				const found = findFileByPathInTree(node.children, path);
+				if (found) return found;
+			}
+		}
+		return null;
+	};
+
+	/** Refreshes the tree and opens the file at this path in the editor. */
+	const openFileByPath = async (filePath: string) => {
+		const updatedFileTree = await refreshFileTree();
+		const file = findFileByPathInTree(updatedFileTree, filePath);
+
+		if (!file) {
+			moduleLog.warn('Could not find file:', filePath);
+			return;
+		}
+
+		selectFile(file.id);
+		const content = await getFileContent(file.id);
+		if (!content) return;
+
+		onFileSelect(file.id, content, file.isBinary || false);
+
+		const currentFragment = parseUrlFragments(
+			window.location.hash.substring(1),
+		);
+		pushHash(
+			buildUrlWithFragments(currentFragment.yjsUrl, undefined, file.path),
+		);
+	};
+
+	// A project created as "blank" in the dashboard opens on a starter
+	// document instead of an empty file tree (see StarterFileService).
+	useEffect(() => {
+		if (isLoading || !currentProjectId || fileTree.length > 0) return;
+		const mark = starterFileService.take(currentProjectId);
+		if (!mark) return;
+
+		const starter = starterFileService.document(mark.title);
+		const file = new File([starter.content], starter.name, {
+			type: 'text/plain',
+		});
+		uploadFiles([file], '/')
+			.then(() => openFileByPath(`/${starter.name}`))
+			.catch((error) =>
+				moduleLog.error('Error creating the starter document:', error),
+			);
+	}, [isLoading, currentProjectId, fileTree]);
+
 	const handleConfirmNewItem = async () => {
 		if (!creatingNewItem || !newItemName.trim()) return;
 
@@ -526,45 +585,7 @@ const FileExplorer: React.FC<FileExplorerProps> = ({
 						? `/${newItemName.trim()}`
 						: `${creatingNewItem.parentPath}/${newItemName.trim()}`;
 
-				const updatedFileTree = await refreshFileTree();
-
-				const findFileByPath = (
-					nodes: FileNode[],
-					path: string,
-				): FileNode | null => {
-					for (const node of nodes) {
-						if (node.path === path && node.type === 'file') {
-							return node;
-						}
-						if (node.children) {
-							const found = findFileByPath(node.children, path);
-							if (found) return found;
-						}
-					}
-					return null;
-				};
-
-				const newFile = findFileByPath(updatedFileTree, newFilePath);
-
-				if (newFile) {
-					selectFile(newFile.id);
-					const content = await getFileContent(newFile.id);
-					if (content) {
-						onFileSelect(newFile.id, content, newFile.isBinary || false);
-
-						const currentFragment = parseUrlFragments(
-							window.location.hash.substring(1),
-						);
-						const newUrl = buildUrlWithFragments(
-							currentFragment.yjsUrl,
-							undefined,
-							newFile.path,
-						);
-						pushHash(newUrl);
-					}
-				} else {
-					moduleLog.warn('Could not find newly created file:', newFilePath);
-				}
+				await openFileByPath(newFilePath);
 			}
 		} catch (error) {
 			moduleLog.error(`Error creating ${creatingNewItem.type}:`, error);
