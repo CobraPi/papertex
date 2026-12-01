@@ -1,5 +1,131 @@
 {
   "lastUpdated": "2026-12-01T00:00:00Z",
   "version": "1.0.0",
-  "categories": []
+  "categories": [
+    {
+      "id": "papers",
+      "name": "Papers and reports",
+      "description": "Articles, reports and lab write-ups.",
+      "templates": [
+        {
+          "id": "article",
+          "name": "Article",
+          "description": "A single-column article: title, author, abstract, sections and a bibliography.",
+          "category": "papers",
+          "tags": [
+            "article",
+            "paper",
+            "essay"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/article/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/article/preview.svg",
+          "type": "latex"
+        },
+        {
+          "id": "report",
+          "name": "Report",
+          "description": "A multi-chapter report with a table of contents, figures and tables.",
+          "category": "papers",
+          "tags": [
+            "report",
+            "chapters",
+            "table of contents"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/report/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/report/preview.svg",
+          "type": "latex"
+        },
+        {
+          "id": "lab-report",
+          "name": "Lab report",
+          "description": "A lab report with a purpose, procedure, results table, figure placeholder and references.",
+          "category": "papers",
+          "tags": [
+            "lab",
+            "report",
+            "science",
+            "student"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/lab-report/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/lab-report/preview.svg",
+          "type": "latex"
+        },
+        {
+          "id": "ieee-paper",
+          "name": "Conference paper (IEEE style)",
+          "description": "A two-column IEEE-style paper with abstract, index terms and numbered citations.",
+          "category": "papers",
+          "tags": [
+            "ieee",
+            "conference",
+            "two-column",
+            "engineering"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/ieee-paper/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/ieee-paper/preview.svg",
+          "type": "latex"
+        }
+      ]
+    },
+    {
+      "id": "presentations",
+      "name": "Presentations",
+      "description": "Slide decks built with Beamer.",
+      "templates": [
+        {
+          "id": "beamer",
+          "name": "Presentation (Beamer)",
+          "description": "A slide deck with a title slide, bullets, blocks and a two-column layout.",
+          "category": "presentations",
+          "tags": [
+            "beamer",
+            "slides",
+            "presentation"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/beamer/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/beamer/preview.svg",
+          "type": "latex"
+        }
+      ]
+    },
+    {
+      "id": "career",
+      "name": "Career",
+      "description": "Résumés and application documents.",
+      "templates": [
+        {
+          "id": "resume",
+          "name": "Résumé",
+          "description": "A one-page résumé with sections for experience, education and skills.",
+          "category": "career",
+          "tags": [
+            "resume",
+            "cv",
+            "career"
+          ],
+          "author": "PaperTeX",
+          "version": "1.0.0",
+          "lastUpdated": "2026-12-01T00:00:00Z",
+          "downloadUrl": "/craft-apps/papertex/data/templates/resume/template.zip",
+          "previewImage": "/craft-apps/papertex/data/templates/resume/preview.svg",
+          "type": "latex"
+        }
+      ]
+    }
+  ]
 }

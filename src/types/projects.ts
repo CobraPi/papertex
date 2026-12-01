@@ -15,6 +15,8 @@ export interface Project {
 	ownerId: string;
 	tags: string[];
 	isFavorite: boolean;
+	/** Hidden from the main project list until unarchived. */
+	isArchived?: boolean;
 	collaboratorIds?: string[];
 	lastOpenedDocId?: string;
 	lastOpenedFilePath?: string;

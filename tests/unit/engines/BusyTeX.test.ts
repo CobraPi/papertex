@@ -306,8 +306,13 @@ describe('BusyTeXService', () => {
         });
 
         it('delegates deleteBundle to deletePackageCache', async () => {
+            await busyTexService.deleteBundle('basic');
+            expect(deletePackageCache).toHaveBeenCalledWith(BUSYTEX_BUNDLE_URLS['basic']);
+        });
+
+        it('ignores a bundle that is not shipped', async () => {
             await busyTexService.deleteBundle('recommended');
-            expect(deletePackageCache).toHaveBeenCalledWith(BUSYTEX_BUNDLE_URLS['recommended']);
+            expect(deletePackageCache).not.toHaveBeenCalled();
         });
     });
 

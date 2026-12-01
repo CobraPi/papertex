@@ -14,7 +14,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDiskFiles } from '../../hooks/useDiskFiles';
 import { starterFileService } from '../../services/StarterFileService';
 import { collabService } from '../../services/CollabService';
-import { fileStoreService } from '../../services/FileStoreService';
+import { downloadZipIntoProject } from '../../services/ProjectZipService';
 import {
 	shareTargetService,
 	type PendingShare,
@@ -26,12 +26,11 @@ import {
 	pushHash,
 	replaceHash,
 } from '../../utils/urlUtils';
-import { batchExtractArchive } from '../../utils/archiveUtils';
 import { extractTempPrf } from '../../utils/chelysWebauthn';
 import AuthApp from './AuthApp';
 import EditorApp from './EditorApp';
 import LoadingScreen from './LoadingScreen';
-import ProjectApp from './ProjectApp';
+import ProjectDashboard from './ProjectDashboard';
 import PrivacyModal from '../common/PrivacyModal';
 import ShareTargetModal from '../project/ShareTargetModal';
 
@@ -77,35 +76,6 @@ const parseUrlProjectParams = (hashUrl: string): UrlProjectParams | null => {
 	} catch (error) {
 		moduleLog.error('Error parsing URL project params:', error);
 		return null;
-	}
-};
-
-const downloadAndExtractZip = async (
-	zipUrl: string,
-	projectId: string,
-): Promise<void> => {
-	try {
-		const response = await fetch(zipUrl);
-		if (!response.ok) {
-			throw new Error(`Failed to download zip: ${response.statusText}`);
-		}
-
-		const zipBlob = await response.blob();
-		const zipFile = new File([zipBlob], 'template.zip', {
-			type: 'application/zip',
-		});
-
-		await fileStoreService.initialize(`yjs:${projectId}`);
-
-		const { files, directories } = await batchExtractArchive(zipFile, '/');
-		const allFiles = [...directories, ...files];
-
-		await fileStoreService.batchStoreFiles(allFiles, {
-			showConflictDialog: false,
-			preserveTimestamp: false,
-		});
-	} catch (error) {
-		moduleLog.error('Error downloading and extracting zip:', error);
 	}
 };
 
@@ -193,7 +163,7 @@ const AppRouter: React.FC = () => {
 					: newProject.docUrl;
 
 				if (params.newProjectFiles) {
-					await downloadAndExtractZip(params.newProjectFiles, projectId);
+					await downloadZipIntoProject(params.newProjectFiles, projectId);
 				} else if ((params.newProjectType || 'latex') === 'latex') {
 					starterFileService.mark(projectId, params.newProjectName);
 				}
@@ -508,7 +478,7 @@ const AppRouter: React.FC = () => {
 			{!isAuthenticated ? (
 				<AuthApp onAuthSuccess={handleAuthSuccess} />
 			) : currentView === 'projects' ? (
-				<ProjectApp onOpenProject={handleOpenProject} onLogout={handleLogout} />
+				<ProjectDashboard onOpenProject={handleOpenProject} />
 			) : currentView === 'editor' && docUrl ? (
 				<EditorApp
 					docUrl={docUrl}
@@ -518,7 +488,7 @@ const AppRouter: React.FC = () => {
 					targetFilePath={targetFilePath}
 				/>
 			) : (
-				<ProjectApp onOpenProject={handleOpenProject} onLogout={handleLogout} />
+				<ProjectDashboard onOpenProject={handleOpenProject} />
 			)}
 
 			<PrivacyModal isOpen={showPrivacy} onClose={handleClosePrivacy} />
