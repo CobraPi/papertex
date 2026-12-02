@@ -781,6 +781,11 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 							setProfileTab('account');
 							setShowProfileModal(true);
 						}}
+						onOpenGitSync={() =>
+							document.dispatchEvent(
+								new CustomEvent('papertex-open-git-remote'),
+							)
+						}
 					/>
 					<div
 						className='project-title-container'

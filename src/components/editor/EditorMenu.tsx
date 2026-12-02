@@ -10,6 +10,7 @@ import {
 	ExternalLinkIcon,
 	KeyboardIcon,
 	ProjectsIcon,
+	GitRemoteIcon,
 	SettingsIcon,
 	SyncIcon,
 	UserIcon,
@@ -25,6 +26,7 @@ interface EditorMenuProps {
 	onOpenShortcuts: () => void;
 	onOpenBackup: () => void;
 	onOpenProfile: () => void;
+	onOpenGitSync: () => void;
 }
 
 interface MenuEntry {
@@ -43,6 +45,7 @@ const EditorMenu: React.FC<EditorMenuProps> = ({
 	onOpenShortcuts,
 	onOpenBackup,
 	onOpenProfile,
+	onOpenGitSync,
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
@@ -82,6 +85,16 @@ const EditorMenu: React.FC<EditorMenuProps> = ({
 					label: t('Keyboard shortcuts'),
 					icon: KeyboardIcon,
 					run: onOpenShortcuts,
+				},
+			],
+		},
+		{
+			title: t('Sync'),
+			entries: [
+				{
+					label: t('GitHub or Git sync…'),
+					icon: GitRemoteIcon,
+					run: onOpenGitSync,
 				},
 			],
 		},

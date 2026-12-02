@@ -19,6 +19,7 @@ import {
 	type GitProjectState,
 } from '../../services/GitService';
 import { gitSyncService } from '../../services/GitSyncService';
+import { gitSyncRequestService } from '../../services/GitSyncRequestService';
 import {
 	mergeResolutionService,
 	type ConflictResolution,
@@ -137,6 +138,14 @@ const GitHistoryPanel: React.FC<GitHistoryPanelProps> = ({
 		null,
 	);
 	const [showRemoteModal, setShowRemoteModal] = useState(false);
+
+	// The editor menu can ask for Git sync before this panel is mounted.
+	useEffect(() => {
+		if (gitSyncRequestService.take()) setShowRemoteModal(true);
+		const open = () => setShowRemoteModal(true);
+		document.addEventListener('papertex-open-git-remote', open);
+		return () => document.removeEventListener('papertex-open-git-remote', open);
+	}, []);
 
 	useEffect(() => {
 		if (propertiesRegistered.current) return;

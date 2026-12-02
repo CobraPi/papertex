@@ -6,6 +6,7 @@ import { createNamedLogger } from '@/logging';
 import { EditorTabsProvider } from '../../contexts/EditorTabsContext';
 import { SearchProvider } from '../../contexts/SearchContext';
 import { useEditorView } from '../../services/EditorViewService';
+import { gitSyncRequestService } from '../../services/GitSyncRequestService';
 import { useEditorLayout } from '../../hooks/editor/useEditorLayout';
 import { useEditorNavigation } from '../../hooks/editor/useEditorNavigation';
 import { useEditorOutline } from '../../hooks/editor/useEditorOutline';
@@ -111,6 +112,19 @@ const FileDocumentControllerContent: React.FC<FileDocumentControllerProps> = ({
 		return () =>
 			document.removeEventListener('trigger-project-export', handleExportRequest);
 	}, []);
+
+	// The menu's sync command shows the History panel, which owns Git sync.
+	useEffect(() => {
+		const openGitSync = () => {
+			if (navigation.activeView !== 'history') {
+				gitSyncRequestService.request();
+				navigation.setActiveView('history');
+			}
+		};
+		document.addEventListener('papertex-open-git-remote', openGitSync);
+		return () =>
+			document.removeEventListener('papertex-open-git-remote', openGitSync);
+	}, [navigation.activeView, navigation.setActiveView]);
 
 	const handleSwitchToHistory = useCallback(() => {
 		setGitDiffView(null);
