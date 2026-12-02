@@ -66,7 +66,7 @@ const config: TexlyreConfig = {
     userdata: {
         // Bump when a default in forceUpdate.settings changes: a different
         // version from the one stored on a device re-applies those defaults.
-        version: '0.1.0',
+        version: '0.1.2',
         forceUpdate: {
             // Settings whose default must win over whatever an earlier visit
             // stored: the zero-server endpoints and engine choice.
@@ -84,10 +84,12 @@ const config: TexlyreConfig = {
                 'latexTexliveEndpoint',
                 'latexBusytexEndpoint',
                 'latexBusytexBundles',
+                'latexStoreWorkingDirectory',
                 'repositoryProxyUrl',
                 'templatesApiUrl',
+                'sharePageUrl',
             ],
-            properties: [],
+            properties: ['sidebarWidth:global'],
         },
         default: {
             settings: {
@@ -131,7 +133,8 @@ const config: TexlyreConfig = {
                 latexAutoCompileOnOpen: true,
                 latexDefaultFormat: 'pdf',  // 'canvas-pdf'
                 latexStoreCache: true,
-                latexStoreWorkingDirectory: false,
+                // Keep auxiliary files (aux, bbl, ...) so they can be downloaded.
+                latexStoreWorkingDirectory: true,
                 latexTexliveEndpoint: '',
                 latexBusytexEndpoint: TEXLIVE_STATIC_ENDPOINT,
                 // Smallest preloaded bundle; everything else loads on demand.
@@ -144,6 +147,8 @@ const config: TexlyreConfig = {
                 pdfViewerRenderingQuality: 'high',
                 repositoryProxyUrl: '',
                 latexSourcemapEnable: true,
+                // The site page that opens the editor; share links point there.
+                sharePageUrl: 'https://practicalwebtools.com/studio/latex-editor',
                 statusJsonUrl: '',
                 statusPageUrl: '',
                 templatesApiUrl: '/craft-apps/papertex/data/templates.json',
@@ -164,7 +169,7 @@ const config: TexlyreConfig = {
                     canvasRendererZoom: 1,
                     canvasRendererScrollView: true,
                     sidebarCollapsed: false,
-                    sidebarWidth: 502,
+                    sidebarWidth: 262,
                     sourcemapShowFloatingButtons: true,
                     themeToggleLight: 'atom_light',
                     themeToggleDark: 'tomorrow_night_blue',
@@ -189,6 +194,8 @@ const config: TexlyreConfig = {
         local: {
             settings: {
                 latexBusytexEndpoint: 'http://localhost:8090',
+                // Development runs on its own origin, without the site page.
+                sharePageUrl: '',
                 themeVariant: 'light',
             },
         },

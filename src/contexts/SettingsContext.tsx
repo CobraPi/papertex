@@ -9,11 +9,24 @@ import {
 	useState,
 } from 'react';
 
+import { t } from '@/i18n';
 import { createNamedLogger } from '@/logging';
 import { notifyUserDataChanged } from '../utils/userDataUtils';
 import { pluginRegistry } from '../plugins/PluginRegistry';
 
 const moduleLog = createNamedLogger('SettingsContext');
+
+/**
+ * Settings for the servers PaperTeX does not run (collaboration, file
+ * transfer, remote storage). They stay registered so their defaults apply,
+ * but the settings window does not show them.
+ */
+const SERVER_ONLY_SETTING_CATEGORIES = ['Connectivity', 'Storage'];
+
+const isServerOnlySetting = (setting: Setting): boolean =>
+	SERVER_ONLY_SETTING_CATEGORIES.some(
+		(category) => t(category) === setting.category,
+	);
 
 export type SettingType =
 	| 'checkbox'
@@ -342,7 +355,9 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({
 			);
 	}, [getStorageKey]);
 
-	const visibleSettings = settings.filter((s) => !s.hidden);
+	const visibleSettings = settings.filter(
+		(s) => !s.hidden && !isServerOnlySetting(s),
+	);
 
 	const getSettings = () => settings;
 

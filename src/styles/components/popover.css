@@ -107,3 +107,71 @@
 .popover-image-item.active {
 	background-color: var(--pico-secondary-background);
 }
+
+/* Symbol palette */
+.popover-symbols {
+	width: 440px;
+	max-width: calc(100vw - 16px);
+	box-sizing: border-box;
+	gap: var(--space-xs);
+}
+
+.popover-symbols-search {
+	width: 100%;
+	box-sizing: border-box;
+	font-size: var(--font-size-meta);
+}
+
+.popover-symbols-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+}
+
+.popover-symbols-tab {
+	font-size: var(--font-size-meta);
+	padding: 4px 8px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.popover-symbols-tab[aria-selected="true"] {
+	background: var(--accent-background);
+	border-color: var(--accent-border);
+}
+
+.popover-symbols-grid {
+	display: grid;
+	grid-template-columns: repeat(10, 1fr);
+	gap: 2px;
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+.popover-symbols-cell {
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.popover-symbols-cell:hover {
+	background: var(--accent-background);
+	border-color: var(--accent-border);
+}
+
+.popover-symbols-empty {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding: var(--space-sm);
+	font-size: var(--font-size-meta);
+}

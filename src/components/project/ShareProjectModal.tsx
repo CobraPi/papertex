@@ -1,130 +1,89 @@
 // src/components/project/ShareProjectModal.tsx
-import QRCode from 'qrcode';
+// PaperTeX has no server, so sharing is asynchronous: a co-author receives a
+// copy of the project (as a link or a project file), edits their copy, and
+// shares it back.
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { t } from '@/i18n';
-import { useCollab } from '../../hooks/useCollab';
-import { useLSPConfig } from '../../hooks/useLSPConfig';
-import { useSharedTools } from '../../hooks/useSharedTools';
-import { useSharedToolPreferences } from '../../hooks/useSharedToolPreferences';
-import { useTypesetterConfig } from '../../hooks/useTypesetterConfig';
-import { typesetterRegistryService } from '../../services/TypesetterRegistryService';
-import type { DocumentList } from '../../types/documents';
-import type { SharedLocalTool, SharedToolKind } from '../../types/sharedTools';
-import type { ToolConfigBlock } from '../../types/toolConfig';
+import { useAuth } from '../../hooks/useAuth';
+import { useSettings } from '../../hooks/useSettings';
+import { accountExportService } from '../../services/AccountExportService';
 import {
-	describeSharedToolAvailability,
-	projectSharingKey,
-} from '../../utils/sharedToolsUtils';
-import { ShareIcon } from '../common/Icons';
+	buildProjectSnapshotLink,
+	type ProjectSnapshotLink,
+} from '../../services/ProjectSnapshotService';
+import { DownloadIcon, ShareIcon } from '../common/Icons';
 import CopyField from '../common/CopyField';
 import Modal from '../common/Modal';
 
 interface ShareProjectModalProps {
 	isOpen: boolean;
 	onClose: () => void;
+	projectId: string;
 	projectName: string;
-	shareUrl: string;
 }
+
+/** The site page that opens the editor; empty when the app runs on its own. */
+const SHARE_PAGE_SETTING = 'share-page-url';
 
 const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
 	isOpen,
 	onClose,
+	projectId,
 	projectName,
-	shareUrl,
 }) => {
-	const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
-	const { data: doc } = useCollab<DocumentList>();
-	const typesetters = useTypesetterConfig();
-	const lsps = useLSPConfig();
-	const preferences = useSharedToolPreferences();
-	const sharedTools = useSharedTools();
-	const projectKey = projectSharingKey(shareUrl);
-	const projectShareEnabled = preferences.isShareProjectTools(projectKey);
-
-	const projectTools = useMemo(() => {
-		const projectType = doc?.projectMetadata?.type ?? 'latex';
-		const compilerId = doc?.projectMetadata?.compilerId;
-		const provider = typesetterRegistryService.resolve(projectType, compilerId);
-		const usedTypesetterId = provider?.source === 'chelys' ? provider.id : null;
-		const usedLspIds = new Set(
-			(doc?.documents ?? []).flatMap((document) =>
-				lsps.getConfigsForFile(document.name).map((config) => config.id),
-			),
-		);
-
-		const makeTool = (
-			kind: SharedToolKind,
-			config: ToolConfigBlock,
-			usedByProject: boolean,
-		): SharedLocalTool => {
-			const share = describeSharedToolAvailability(config);
-			return {
-				kind,
-				config,
-				shareable: share.shareable,
-				shareMessage: share.message,
-				sharedWithAll: preferences.isSharedWithAll(kind, config.id),
-				usedByProject,
-			};
-		};
-
-		return [
-			...typesetters.configs
-				.filter((config) => config.enabled)
-				.map((config) =>
-					makeTool('typesetter', config, config.id === usedTypesetterId),
-				),
-			...lsps.configs
-				.filter((config) => config.enabled)
-				.map((config) => makeTool('lsp', config, usedLspIds.has(config.id))),
-		];
-	}, [
-		doc?.documents,
-		doc?.projectMetadata?.compilerId,
-		doc?.projectMetadata?.type,
-		typesetters.configs,
-		lsps.configs,
-		lsps.getConfigsForFile,
-		preferences.isSharedWithAll,
-	]);
-
-	const globallySharedTools = projectTools.filter(
-		(tool) => tool.sharedWithAll && tool.shareable,
-	);
-	const projectUsedTools = projectTools.filter((tool) => tool.usedByProject);
-	const projectAdditionalTools = projectUsedTools.filter(
-		(tool) => !tool.sharedWithAll,
-	);
-	const shareableProjectTools = projectAdditionalTools.filter(
-		(tool) => tool.shareable,
-	);
-	const unavailableProjectTools = projectAdditionalTools.filter(
-		(tool) => !tool.shareable,
-	);
-	const hasProjectTools = projectUsedTools.length > 0;
+	const { batchGetSettings } = useSettings();
+	const { getProjectById } = useAuth();
+	const [snapshot, setSnapshot] = useState<ProjectSnapshotLink | null>(null);
+	const [isExporting, setIsExporting] = useState(false);
 
 	useEffect(() => {
-		if (isOpen && shareUrl) {
-			QRCode.toDataURL(shareUrl, {
-				width: 200,
-				margin: 2,
-				color: {
-					dark: '#000000',
-					light: '#ffffff',
-				},
-			})
-				.then(setQrCodeUrl)
-				.catch(console.error);
+		if (!isOpen) {
+			setSnapshot(null);
+			return;
 		}
-	}, [isOpen, shareUrl]);
+		let cancelled = false;
+		const pageUrl =
+			(batchGetSettings([SHARE_PAGE_SETTING])[SHARE_PAGE_SETTING] as
+				| string
+				| undefined) || `${window.location.origin}${window.location.pathname}`;
+
+		getProjectById(projectId).then((project) =>
+			project
+				? buildProjectSnapshotLink(project, pageUrl)
+				: Promise.resolve(null),
+		).then((link) => {
+			if (!cancelled) setSnapshot(link ?? { url: null, fileCount: 0, tooLarge: true });
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [isOpen, projectId, batchGetSettings, getProjectById]);
+
+	const handleDownloadFile = async () => {
+		setIsExporting(true);
+		try {
+			await accountExportService.exportProjects([projectId], {
+				format: 'texlyre',
+				includeDocuments: true,
+				includeFiles: true,
+				includeTemporaryFiles: false,
+				fileName: `${projectName} (PaperTeX project)`,
+			});
+			onClose();
+		} catch (error) {
+			console.error('Failed to export project:', error);
+		} finally {
+			setIsExporting(false);
+		}
+	};
 
 	return (
 		<Modal
 			isOpen={isOpen}
 			onClose={onClose}
-			title={t('Share Project')}
+			title={t('Share')}
 			icon={ShareIcon}
 			size='medium'
 		>
@@ -136,146 +95,75 @@ const ShareProjectModal: React.FC<ShareProjectModalProps> = ({
 					</h4>
 					<p className='ui-meta'>
 						{t(
-							'Anyone with this link can view and collaborate on this project.',
+							'Your project stays on this device. To work with others, send them a copy: they edit their copy and share it back with you.',
 						)}
 					</p>
 				</div>
 
-				<div>
-					<CopyField
-						id='share-url'
-						label={t('Project Link')}
-						value={shareUrl}
-					/>
-				</div>
-
-				<div
-					className='ui-card ui-stack'
-					data-gap='sm'
-					data-padding='md'
-					data-surface='secondary'
-				>
-					<label className='checkbox-control'>
-						<input
-							type='checkbox'
-							checked={projectShareEnabled}
-							disabled={!hasProjectTools}
-							onChange={(event) =>
-								preferences.setShareProjectTools(
-									projectKey,
-									event.target.checked,
-								)
-							}
+				<div className='ui-stack' data-gap='sm'>
+					<strong>{t('Share a link')}</strong>
+					<p className='ui-meta'>
+						{t(
+							'Anyone who opens the link gets their own copy of this project. The link contains the project source, so share it only with people you trust.',
+						)}
+					</p>
+					{snapshot === null ? (
+						<p className='ui-meta'>{t('Preparing link...')}</p>
+					) : snapshot.url ? (
+						<CopyField
+							id='share-url'
+							label={`${t('Snapshot')} · ${snapshot.fileCount} ${snapshot.fileCount === 1 ? t('file') : t('files')}`}
+							value={snapshot.url}
+							mono
 						/>
-						<span>{t('Share tools used in this project')}</span>
-					</label>
-
-					{sharedTools.storageShareAvailable && (
-						<>
-							<label className='checkbox-control'>
-								<input
-									type='checkbox'
-									checked={sharedTools.storageShareEnabled}
-									disabled={!sharedTools.storageShareable}
-									onChange={(event) =>
-										sharedTools.setStorageShareEnabled(event.target.checked)
-									}
-								/>
-								<span>{t('Share remote storage with collaborators')}</span>
-							</label>
-							{!sharedTools.storageShareable &&
-								sharedTools.storageShareMessage && (
-									<p className='ui-note'>{sharedTools.storageShareMessage}</p>
-								)}
-						</>
-					)}
-
-					{projectShareEnabled && shareableProjectTools.length > 0 ? (
-						<div className='ui-stack' data-gap='xs'>
-							<strong>{t('Shared with this project')}</strong>
-							<ul>
-								{shareableProjectTools.map((tool) => (
-									<li key={`${tool.kind}:${tool.config.id}`}>
-										{tool.config.name} ·{' '}
-										{tool.kind === 'typesetter'
-											? t('Typesetter')
-											: t('Language Server')}
-									</li>
-								))}
-							</ul>
-						</div>
 					) : (
-						<p className='ui-note'>
-							{t('No additional project tools will be shared.')}
-						</p>
-					)}
-
-					{globallySharedTools.length > 0 && (
-						<div className='ui-stack' data-gap='xs'>
-							<strong>{t('Already shared with all collaborators')}</strong>
-							<ul>
-								{globallySharedTools.map((tool) => (
-									<li key={`${tool.kind}:${tool.config.id}`}>
-										{tool.config.name} ·{' '}
-										{tool.kind === 'typesetter'
-											? t('Typesetter')
-											: t('Language Server')}
-									</li>
-								))}
-							</ul>
-						</div>
-					)}
-
-					{projectShareEnabled && unavailableProjectTools.length > 0 && (
-						<div className='ui-note ui-stack' data-gap='xs'>
-							<strong>{t('Not shareable')}</strong>
-							<ul>
-								{unavailableProjectTools.map((tool) => (
-									<li key={`${tool.kind}:${tool.config.id}`}>
-										{tool.config.name}
-										{tool.shareMessage ? ` — ${tool.shareMessage}` : ''}
-									</li>
-								))}
-							</ul>
-						</div>
-					)}
-				</div>
-
-				{qrCodeUrl && (
-					<div className='ui-stack' data-gap='sm'>
-						<label className='ui-field-label'>{t('QR Code')}</label>
-						<div
-							className='ui-card ui-stack'
-							data-gap='sm'
-							data-padding='md'
-							data-surface='secondary'
-							data-align='center'
-						>
-							<img
-								className='project-share-qr'
-								src={qrCodeUrl}
-								alt={t('QR Code for project link')}
-							/>
-							<p className='ui-meta' data-align='center'>
-								{t('Scan to open project on mobile')}
+						<div className='ui-message' data-tone='warning'>
+							<p>
+								{t(
+									'This project is too large for a link. Share a project file instead.',
+								)}
 							</p>
 						</div>
+					)}
+				</div>
+
+				<div className='ui-stack' data-gap='sm'>
+					<strong>{t('Share a project file')}</strong>
+					<p className='ui-meta'>
+						{t(
+							'Download a file with the project source and send it to your co-author. They open it with Upload project on the Projects page.',
+						)}
+					</p>
+					<div className='ui-actions'>
+						<button
+							type='button'
+							className='button primary'
+							onClick={handleDownloadFile}
+							disabled={isExporting}
+						>
+							<DownloadIcon />
+							{isExporting
+								? t('Preparing file...')
+								: t('Download project file (.zip)')}
+						</button>
 					</div>
-				)}
+				</div>
 
 				<div className='ui-message' data-tone='info'>
-					<h5>{t('Sharing Tips')}</h5>
-					<ul>
-						<li>
-							{t('All collaborators can edit documents and files in real-time')}
-						</li>
-						<li>{t('Changes are automatically saved and synchronized')}</li>
+					<h5>{t('How co-authoring works')}</h5>
+					<ol>
+						<li>{t('Share a link or a project file.')}</li>
 						<li>
 							{t(
-								'The project remains accessible as long as someone has the link',
+								'Your co-author turns on Track changes in the Review panel and edits their copy.',
 							)}
 						</li>
-					</ul>
+						<li>
+							{t(
+								'They share their project back with you. Upload it as a new project, then compare the two with History.',
+							)}
+						</li>
+					</ol>
 				</div>
 			</div>
 		</Modal>

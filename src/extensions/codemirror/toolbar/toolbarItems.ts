@@ -12,6 +12,7 @@ import type * as YamlItemsNS from './yamlItems';
 import type * as TomlItemsNS from './tomlItems';
 import type * as TableScopeItemsNS from './tableScopeItems';
 import type * as ColorScopeItemsNS from './colorScopeItems';
+import type * as SymbolPaletteItemsNS from './symbolPaletteItem';
 
 type FileType =
 	| 'latex'
@@ -34,6 +35,7 @@ interface Factories {
 	TomlItems: typeof TomlItemsNS;
 	TableScopeItems: typeof TableScopeItemsNS;
 	ColorScopeItems: typeof ColorScopeItemsNS;
+	SymbolPaletteItems: typeof SymbolPaletteItemsNS;
 	undoManager?: UndoManager;
 }
 
@@ -63,15 +65,18 @@ const colorScopeEntries = (
 	I.createColorRemove(fileType),
 ];
 
+// Everything after the spacer stays visible when the toolbar overflows.
 const endEntries = (
 	isFullScreen: boolean,
 	I: typeof CodeMirrorItemsNS,
 	undoManager?: UndoManager,
+	symbolPalette?: ToolbarSourceEntry,
 ): ToolbarSourceEntry[] => [
 	space,
 	I.createUndo(undoManager),
 	I.createRedo(undoManager),
 	split,
+	...(symbolPalette ? [symbolPalette] : []),
 	I.createFullScreen(isFullScreen),
 ];
 
@@ -90,7 +95,14 @@ export function buildToolbarEntries(
 		...(scopedType && scope.inColor
 			? colorScopeEntries(scopedType, f.ColorScopeItems)
 			: []),
-		...endEntries(scope.isFullScreen, f.CodeMirrorItems, f.undoManager),
+		...endEntries(
+			scope.isFullScreen,
+			f.CodeMirrorItems,
+			f.undoManager,
+			scopedType
+				? f.SymbolPaletteItems.createSymbolPalette(scopedType)
+				: undefined,
+		),
 	];
 
 	if (fileType === 'latex') {

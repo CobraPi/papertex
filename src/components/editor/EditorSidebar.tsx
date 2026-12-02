@@ -7,7 +7,7 @@ import type { Document } from '../../types/documents';
 import type { EditorSidebarView } from '../../types/editor';
 import type { ProjectType } from '../../types/projects';
 import type { YjsDocUrl } from '../../types/yjs';
-import { FileIcon, HistoryIcon, SearchIcon, UsersIcon } from '../common/Icons';
+import { FileIcon, HistoryIcon, SearchIcon } from '../common/Icons';
 import ResizablePanel from '../common/ResizablePanel';
 import GitHistoryPanel from '../history/GitHistoryPanel';
 import type { GitDiffView } from '../history/GitDiffViewer';
@@ -103,15 +103,6 @@ const EditorSidebar: React.FC<EditorSidebarProps> = ({
 				aria-label={t('Files')}
 			>
 				<FileIcon />
-			</button>
-			<button
-				type='button'
-				className={`view-toggle-icon ui-tab${activeView === 'documents' ? ' active' : ''}`}
-				onClick={() => onViewChange('documents')}
-				title={t('Collab')}
-				aria-label={t('Collab')}
-			>
-				<UsersIcon />
 			</button>
 			<button
 				type='button'

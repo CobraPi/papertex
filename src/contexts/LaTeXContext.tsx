@@ -51,8 +51,12 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 		'idle' | 'success' | 'error'
 	>('idle');
 	const [activeCompiler, setActiveCompiler] = useState<string | null>(null);
+	const [lastCompileDurationMs, setLastCompileDurationMs] = useState<
+		number | null
+	>(null);
 	const compileInProgressRef = useRef(false);
 	const requestRef = useRef(0);
+	const compileStartedAtRef = useRef(0);
 
 	const latexEngine =
 		(getSetting('latex-engine')?.value as LaTeXEngine) ?? 'pdftex';
@@ -132,6 +136,7 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 		setIsCompiling(true);
 		setCompileError(null);
 		setActiveCompiler('latex');
+		compileStartedAtRef.current = performance.now();
 
 		// setCompiledPdf(null);
 		setCompiledCanvas(null);
@@ -210,6 +215,7 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 			if (requestId === requestRef.current) {
 				setIsCompiling(false);
 				compileInProgressRef.current = false;
+				setLastCompileDurationMs(performance.now() - compileStartedAtRef.current);
 			}
 		}
 	};
@@ -321,6 +327,7 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 		setIsCompiling(true);
 		setCompileError(null);
 		setActiveCompiler('latex');
+		compileStartedAtRef.current = performance.now();
 
 		setCompiledPdf(null);
 		setCompiledCanvas(null);
@@ -402,6 +409,7 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 			if (requestId === requestRef.current) {
 				setIsCompiling(false);
 				compileInProgressRef.current = false;
+				setLastCompileDurationMs(performance.now() - compileStartedAtRef.current);
 			}
 		}
 	};
@@ -411,6 +419,7 @@ export const LaTeXProvider: React.FC<LaTeXProviderProps> = ({ children }) => {
 			value={{
 				isCompiling,
 				isInitializing,
+				lastCompileDurationMs,
 				setIsInitializing,
 				isExporting,
 				setIsExporting,

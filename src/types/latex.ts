@@ -30,6 +30,8 @@ export interface LaTeXContextType {
 	isCompiling: boolean;
 	isInitializing: boolean;
 	setIsInitializing: (value: boolean) => void;
+	/** Wall-clock time of the last finished compile, once engine start-up is done. */
+	lastCompileDurationMs: number | null;
 	isExporting: boolean;
 	setIsExporting: (value: boolean) => void;
 	compileError: string | null;

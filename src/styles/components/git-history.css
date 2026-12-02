@@ -685,3 +685,20 @@
 .git-history-confirmation > p {
 	margin-top: 0;
 }
+
+.git-history-commit-label {
+	font-weight: 600;
+	margin-right: var(--space-xs);
+}
+
+.git-history-commit-label::after {
+	content: '·';
+	margin-left: var(--space-xs);
+	font-weight: 400;
+	opacity: 0.7;
+}
+
+.git-history-label-input {
+	width: 9rem;
+	font-size: var(--font-size-meta);
+}

@@ -1020,7 +1020,7 @@ const GitHistoryPanel: React.FC<GitHistoryPanelProps> = ({
 				<div className='git-history-initialize'>
 					<p>
 						{t(
-							'Git history is stored only in this browser and is not shared with collaborators.',
+							'History is saved in this browser only. Versions are saved automatically while you edit.',
 						)}
 					</p>
 					<button
@@ -1120,6 +1120,7 @@ const GitHistoryPanel: React.FC<GitHistoryPanelProps> = ({
 					branchesCollapsed={branchesCollapsed}
 					changesCollapsed={changesCollapsed}
 					historyCollapsed={historyCollapsed}
+					projectId={projectId}
 					isLoading={isLoading}
 					isWorking={isWorking}
 					compareSource={compareSource}

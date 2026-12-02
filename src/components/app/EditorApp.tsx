@@ -22,7 +22,6 @@ import { useCollab } from '../../hooks/useCollab';
 import { useGlobalKeyboard } from '../../hooks/useGlobalKeyboard';
 import { useDiskBackup } from '../../hooks/useDiskBackup';
 import { useChelys } from '../../hooks/useChelys';
-import { useOffline } from '../../hooks/useOffline';
 import { useSettings } from '../../hooks/useSettings';
 import {
 	fileStorageEventEmitter,
@@ -37,18 +36,14 @@ import type { TypstOutputFormat } from '../../types/typst';
 import type { LaTeXEngine } from '../../types/latex';
 import type { ProjectType, ProjectGroup } from '../../types/projects';
 import BackupModal from '../backup/BackupModal';
-import BackupStatusIndicator from '../backup/BackupStatusIndicator';
-import ChatPanel from '../chat/ChatPanel';
-import CollabStatusIndicator from '../collab/CollabStatusIndicator';
-import CollaboratorAvatars from '../common/CollaboratorAvatars';
 import { EditIcon, ProjectsIcon } from '../common/Icons';
 import Modal from '../common/Modal';
-import OfflineBanner from '../common/OfflineBanner';
 import ToastContainer from '../common/ToastContainer';
 import TypesetterInfo from '../common/TypesetterInfo';
 import WorkspaceStatusIndicator from '../workspace/WorkspaceStatusIndicator';
-import RemoteStorageStatusIndicator from '../storage/RemoteStorageStatusIndicator';
 import FileDocumentController from '../editor/FileDocumentController';
+import EditorMenu from '../editor/EditorMenu';
+import EditorViewToggle from '../editor/EditorViewToggle';
 import LaTeXCompileButton from '../output/LaTeXCompileButton';
 import LaTeXExportButton from '../output/LaTeXExportButton';
 import TypstCompileButton from '../output/TypstCompileButton';
@@ -60,11 +55,10 @@ import DeleteAccountModal from '../profile/DeleteAccountModal';
 import ProfileSettingsModal, {
 	type ProfileSettingsTab,
 } from '../profile/ProfileSettingsModal';
-import UserDropdown from '../profile/UserDropdown';
 import ProjectForm from '../project/ProjectForm';
 import ShareProjectButton from '../project/ShareProjectButton';
 import ShareProjectModal from '../project/ShareProjectModal';
-import SettingsButton from '../settings/SettingsButton';
+import SettingsModal from '../settings/SettingsModal';
 import KeyboardShortcutsModal from '../common/KeyboardShortcutsModal';
 import PrivacyModal from '../common/PrivacyModal';
 import GuestUpgradeBanner from '../auth/GuestUpgradeBanner';
@@ -149,7 +143,6 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 		isCompiling: isTypstCompiling,
 		triggerAutoCompile: triggerTypstAutoCompile,
 	} = useTypst();
-	const { isOfflineMode, hideOfflineBanner } = useOffline();
 	const { storageUnlocked } = useChelys();
 	const { getSetting } = useSettings();
 	const storageProjectId = docUrl.startsWith('yjs:') ? docUrl.slice(4) : docUrl;
@@ -162,9 +155,9 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 	}, [collabService, docUrl, provider?.awareness, user]);
 
 	const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+	const [showSettings, setShowSettings] = useState(false);
 	const [showPrivacy, setShowPrivacy] = useState(false);
 
-	const shareUrl = `${window.location.origin}${window.location.pathname}#${docUrl}`;
 	const selectedDocument = doc?.documents?.find((d) => d.id === localDocId);
 	const projectName = doc?.projectMetadata?.name || 'Untitled Project';
 	const projectDescription = doc?.projectMetadata?.description || '';
@@ -632,6 +625,7 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 				linkedFileInfo={linkedFileInfo}
 				shouldNavigateOnCompile={true}
 				useSharedSettings={true}
+				showLabel={true}
 			/>,
 
 			<LaTeXExportButton
@@ -724,7 +718,6 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 
 	return (
 		<div className='app-container'>
-			{isOfflineMode && !hideOfflineBanner && <OfflineBanner />}
 			<ServiceStatusBanner />
 			<QuotaBanner />
 			{isGuest && (
@@ -734,12 +727,29 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 			)}
 			<header data-role='editor'>
 				<div className='header-left ui-actions'>
-					<button type='button' className='button' onClick={onBackToProjects}>
-						<ProjectsIcon />
-						{t('Projects')}
-					</button>
-				</div>
-				<div className='header-center'>
+					<EditorMenu
+						onBackToProjects={onBackToProjects}
+						onRenameProject={() => setIsEditingMetadata(true)}
+						onDownloadPdf={() =>
+							document.dispatchEvent(
+								new CustomEvent('trigger-pdf-download', {
+									detail: { fileName: `${projectName}.pdf` },
+								}),
+							)
+						}
+						onExportProject={() =>
+							document.dispatchEvent(
+								new CustomEvent('trigger-project-export'),
+							)
+						}
+						onOpenSettings={() => setShowSettings(true)}
+						onOpenShortcuts={() => setShowKeyboardShortcuts(true)}
+						onOpenBackup={() => setShowAccountExportModal(true)}
+						onOpenProfile={() => {
+							setProfileTab('account');
+							setShowProfileModal(true);
+						}}
+					/>
 					<div
 						className='project-title-container'
 						onClick={() => setIsEditingMetadata(true)}
@@ -759,59 +769,15 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 							>
 								<EditIcon />
 							</button>
-							{provider?.awareness && (
-								<div
-									className='project-awareness'
-									onClick={(event) => event.stopPropagation()}
-								>
-									<CollaboratorAvatars
-										awareness={provider.awareness}
-										excludeLocal
-										maxVisible={2}
-									/>
-								</div>
-							)}
 						</div>
 					</div>
-					{projectDescription && (
-						<div className='project-description'>
-							<p>{projectDescription}</p>
-						</div>
-					)}
 				</div>
-				<div className='header-right scroll-x ui-actions' ref={headerRightRef}>
+				<div className='header-right ui-actions' ref={headerRightRef}>
+					<EditorViewToggle />
 					<CompileButtons />
-
 					<ShareProjectButton
 						className='header-share-button'
 						onOpenShareModal={() => setShowShareModal(true)}
-					/>
-
-					{!isGuest && (
-						<BackupStatusIndicator
-							className='header-backup-indicator'
-							currentProjectId={sessionStorage.getItem('currentProjectId')}
-							isInEditor={true}
-						/>
-					)}
-					{!isOfflineMode && (
-						<CollabStatusIndicator
-							className='header-collab-status'
-							docUrl={docUrl}
-						/>
-					)}
-					<SettingsButton className='header-settings-button' />
-					<UserDropdown
-						username={user?.username || ''}
-						onLogout={onLogout}
-						onOpenProfile={(tab) => {
-							setProfileTab(tab ?? 'account');
-							setShowProfileModal(true);
-						}}
-						onOpenExport={() => setShowAccountExportModal(true)}
-						onOpenDeleteAccount={() => setIsDeleteAccountModalOpen(true)}
-						onOpenUpgrade={() => setShowGuestUpgradeModal(true)}
-						isGuest={isGuest}
 					/>
 				</div>
 			</header>
@@ -842,10 +808,6 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 					</div>
 
 					<WorkspaceStatusIndicator />
-					<RemoteStorageStatusIndicator
-						key={storageProjectId}
-						projectId={storageProjectId}
-					/>
 				</div>
 
 				<FooterLinks
@@ -856,8 +818,12 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 					onShowShortcuts={() => setShowKeyboardShortcuts(true)}
 				/>
 
-				<ChatPanel className='footer-chat' />
 			</footer>
+
+			<SettingsModal
+				isOpen={showSettings}
+				onClose={() => setShowSettings(false)}
+			/>
 
 			<KeyboardShortcutsModal
 				isOpen={showKeyboardShortcuts}
@@ -902,8 +868,8 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 			<ShareProjectModal
 				isOpen={showShareModal}
 				onClose={() => setShowShareModal(false)}
+				projectId={storageProjectId}
 				projectName={projectName}
-				shareUrl={shareUrl}
 			/>
 
 			{!isGuest && (

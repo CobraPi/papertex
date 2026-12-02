@@ -26,6 +26,8 @@ export interface ExportOptions {
 	projectIds?: string[];
 	format?: 'texlyre' | 'files-only';
 	isSingleProjectExport?: boolean;
+	/** Overrides the generated file name, without the .zip extension. */
+	fileName?: string;
 }
 
 class AccountExportService {
@@ -196,7 +198,9 @@ class AccountExportService {
 				.substring(0, 19);
 
 			let fileName: string;
-			if (options.includeAccount) {
+			if (options.fileName) {
+				fileName = `${options.fileName.replace(/[/\?%*:|"<>]/g, '-')}.zip`;
+			} else if (options.includeAccount) {
 				fileName = options.projectIds
 					? `texlyre-project-export-${timestamp}.zip`
 					: `texlyre-account-export-${timestamp}.zip`;

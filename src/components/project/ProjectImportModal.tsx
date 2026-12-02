@@ -347,8 +347,8 @@ const ProjectImportModal: React.FC<ProjectImportModalProps> = ({
 								>
 									<ShareIcon />
 									<div>
-										<strong>{t('From TeXlyre Link')}</strong>
-										<p>{t('Open a shared project using its TeXlyre link')}</p>
+										<strong>{t('From a Share Link')}</strong>
+										<p>{t('Open a project that was shared with you as a snapshot link')}</p>
 									</div>
 								</label>
 
@@ -377,7 +377,7 @@ const ProjectImportModal: React.FC<ProjectImportModalProps> = ({
 										<strong>{t('From Archive File')}</strong>
 										<p>
 											{t(
-												'Import projects from a TeXlyre export archive: Supports LaTeX and Typst',
+												'Import projects from a PaperTeX project file or a TeXlyre export: Supports LaTeX and Typst',
 											)}
 										</p>
 									</div>

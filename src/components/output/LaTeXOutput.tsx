@@ -24,6 +24,7 @@ import type { SourceMapClickMode } from '../../types/sourceMap';
 import type { FileNode } from '../../types/files';
 import ResizablePanel from '../common/ResizablePanel';
 import LaTeXCompileButton from './LaTeXCompileButton';
+import OutputFilesList from './OutputFilesList';
 import SourceMapFloatingButton from './SourceMapFloatingButton';
 import {
 	isLatexFile,
@@ -307,6 +308,20 @@ const LaTeXOutput: React.FC<LaTeXOutputProps> = ({
 		[compiledPdf],
 	);
 
+	// The editor menu downloads the compiled PDF through this event.
+	useEffect(() => {
+		const handleDownloadRequest = (event: Event) => {
+			const { fileName } = (event as CustomEvent<{ fileName?: string }>).detail;
+			handleSavePdf(fileName || 'output.pdf');
+		};
+		document.addEventListener('trigger-pdf-download', handleDownloadRequest);
+		return () =>
+			document.removeEventListener(
+				'trigger-pdf-download',
+				handleDownloadRequest,
+			);
+	}, [handleSavePdf]);
+
 	const resolveCompileTarget = useCallback(async (): Promise<
 		string | undefined
 	> => {
@@ -490,7 +505,7 @@ const LaTeXOutput: React.FC<LaTeXOutputProps> = ({
 							className='ui-status-dot'
 							style={{ backgroundColor: indicatorColor }}
 						/>
-						{t('Log')}
+						{t('Logs and output files')}
 					</button>
 
 					{currentView === 'output' && (
@@ -528,7 +543,7 @@ const LaTeXOutput: React.FC<LaTeXOutputProps> = ({
 							onClick={() => toggleOutputView()}
 							disabled={!hasAnyOutput}
 						>
-							{t('Output')}
+							{t('PDF')}
 						</button>
 					)}
 				</div>
@@ -584,11 +599,15 @@ const LaTeXOutput: React.FC<LaTeXOutputProps> = ({
 											{compileLog}
 										</pre>
 									</div>
+									<OutputFilesList />
 								</div>
 							) : (
+							<>
 								<div className='log-viewer ui-code-block' data-wrap='true'>
 									<pre>{compileLog}</pre>
 								</div>
+								<OutputFilesList />
+							</>
 							)}
 						</div>
 					)}

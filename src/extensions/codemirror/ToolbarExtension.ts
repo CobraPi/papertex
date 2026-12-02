@@ -15,6 +15,7 @@ import * as TomlItems from './toolbar/tomlItems';
 import * as TableScopeItems from './toolbar/tableScopeItems';
 import { detectTableScope } from './toolbar/tableScope';
 import * as ColorScopeItems from './toolbar/colorScopeItems';
+import * as SymbolPaletteItems from './toolbar/symbolPaletteItem';
 import { detectColorScope } from './toolbar/colorScope';
 import { buildToolbarEntries } from './toolbar/toolbarItems';
 import type { ToolbarSourceEntry } from './toolbar/types';
@@ -94,6 +95,7 @@ export const createToolbarController = (
 		TomlItems,
 		TableScopeItems,
 		ColorScopeItems,
+		SymbolPaletteItems,
 		undoManager,
 	};
 

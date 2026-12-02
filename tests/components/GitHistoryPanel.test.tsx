@@ -89,6 +89,7 @@ jest.mock('@src/components/common/Icons', () => ({
 	ChevronRightIcon: () => <span>right</span>,
 	CloseIcon: () => <span>close</span>,
 	RefreshIcon: () => null,
+	TagIcon: () => <span>tag</span>,
 	GitBranchIcon: () => <span>branch</span>,
 	GitRemoteIcon: () => <span>remote</span>,
 	HistoryIcon: () => <span>history</span>,

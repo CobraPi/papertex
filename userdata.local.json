@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.2",
   "settings": {
     "bibtex-viewer-auto-tidy": false,
     "bibtex-viewer-tidy-options": "standard",
@@ -38,7 +38,7 @@
     "latex-auto-compile-on-open": true,
     "latex-default-format": "pdf",
     "latex-store-cache": true,
-    "latex-store-working-directory": false,
+    "latex-store-working-directory": true,
     "latex-texlive-endpoint": "",
     "latex-busytex-endpoint": "http://localhost:8090",
     "latex-busytex-bundles": "basic",
@@ -50,6 +50,7 @@
     "pdf-viewer-rendering-quality": "high",
     "repository-proxy-url": "",
     "latex-sourcemap-enable": true,
+    "share-page-url": "",
     "status-json-url": "",
     "status-page-url": "",
     "templates-api-url": "/craft-apps/papertex/data/templates.json",
@@ -69,7 +70,7 @@
     "canvas-renderer-zoom:global": 1,
     "canvas-renderer-scroll-view:global": true,
     "sidebar-collapsed:global": false,
-    "sidebar-width:global": 502,
+    "sidebar-width:global": 262,
     "sourcemap-show-floating-buttons:global": true,
     "theme-toggle-light:global": "atom_light",
     "theme-toggle-dark:global": "tomorrow_night_blue",
@@ -90,10 +91,14 @@
       "latex-texlive-endpoint",
       "latex-busytex-endpoint",
       "latex-busytex-bundles",
+      "latex-store-working-directory",
       "repository-proxy-url",
-      "templates-api-url"
+      "templates-api-url",
+      "share-page-url"
     ],
-    "properties": []
+    "properties": [
+      "sidebar-width:global"
+    ]
   },
   "secrets": {},
   "records": {}

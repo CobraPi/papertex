@@ -134,10 +134,10 @@ const ProjectExportModal: React.FC<ProjectExportModalProps> = ({
 							/>
 							<FileTextIcon />
 							<div className='ui-stack' data-gap='xs'>
-								<strong>{t('TeXlyre Format')}</strong>
+								<strong>{t('PaperTeX Format')}</strong>
 								<p className='ui-note'>
 									{t(
-										'Complete project export including documents, collaboration data, and files. Can be imported back into TeXlyre.',
+										'Complete project export including documents and files. Open it again with Upload project, on this device or another one.',
 									)}
 								</p>
 							</div>

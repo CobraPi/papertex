@@ -1,6 +1,6 @@
 // src/components/history/GitHistorySections.tsx
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { t } from '@/i18n';
 import type {
@@ -17,6 +17,7 @@ import {
 	GitBranchIcon,
 	PlusIcon,
 	RefreshIcon,
+	TagIcon,
 	TrashIcon,
 	UndoIcon,
 } from '../common/Icons';
@@ -232,8 +233,22 @@ type CompareSource = {
 	label: string;
 } | null;
 
+// Version labels are kept on the device, one map per project.
+const labelsStorageKey = (projectId: string) =>
+	`papertex-history-labels:${projectId}`;
+
+const readLabels = (projectId: string | null): Record<string, string> => {
+	if (!projectId) return {};
+	try {
+		return JSON.parse(localStorage.getItem(labelsStorageKey(projectId)) || '{}');
+	} catch {
+		return {};
+	}
+};
+
 interface GitHistorySectionsProps {
 	state: GitProjectState;
+	projectId: string | null;
 	sectionSizes: SectionSizes;
 	branchesCollapsed: boolean;
 	changesCollapsed: boolean;
@@ -261,6 +276,7 @@ interface GitHistorySectionsProps {
 
 const GitHistorySections: React.FC<GitHistorySectionsProps> = ({
 	state,
+	projectId,
 	sectionSizes,
 	branchesCollapsed,
 	changesCollapsed,
@@ -303,6 +319,28 @@ const GitHistorySections: React.FC<GitHistorySectionsProps> = ({
 		() => new Map(state.history.map((entry) => [entry.oid, entry])),
 		[state.history],
 	);
+	const [labels, setLabels] = useState<Record<string, string>>({});
+	const [editingLabelOid, setEditingLabelOid] = useState<string | null>(null);
+
+	useEffect(() => {
+		setLabels(readLabels(projectId));
+	}, [projectId]);
+
+	const saveLabel = (oid: string, value: string) => {
+		const next = { ...labels };
+		const trimmed = value.trim();
+		if (trimmed) next[oid] = trimmed;
+		else delete next[oid];
+		setLabels(next);
+		setEditingLabelOid(null);
+		if (!projectId) return;
+		try {
+			localStorage.setItem(labelsStorageKey(projectId), JSON.stringify(next));
+		} catch {
+			// Without storage the label lasts for this session.
+		}
+	};
+
 	const [expandedCommitOid, setExpandedCommitOid] = useState<string | null>(
 		null,
 	);
@@ -710,6 +748,11 @@ const GitHistorySections: React.FC<GitHistorySectionsProps> = ({
 															<span className='git-history-commit-copy ui-list-content'>
 																<span className='git-history-primary-line'>
 																	<span className='git-history-commit-title'>
+																		{labels[entry.oid] && (
+																			<span className='git-history-commit-label'>
+																				{labels[entry.oid]}
+																			</span>
+																		)}
 																		{entry.message || t('(no message)')}
 																	</span>
 																	<span className='git-history-inline-refs'>
@@ -741,6 +784,43 @@ const GitHistorySections: React.FC<GitHistorySectionsProps> = ({
 															</span>
 														</button>
 														<div className='git-history-commit-inline-actions ui-list-actions'>
+															{editingLabelOid === entry.oid ? (
+																<input
+																	type='text'
+																	className='git-history-label-input'
+																	autoFocus
+																	defaultValue={labels[entry.oid] ?? ''}
+																	placeholder={t('Version label')}
+																	aria-label={t('Version label')}
+																	onKeyDown={(event) => {
+																		if (event.key === 'Enter')
+																			saveLabel(entry.oid, event.currentTarget.value);
+																		else if (event.key === 'Escape') setEditingLabelOid(null);
+																	}}
+																	onBlur={(event) =>
+																		saveLabel(entry.oid, event.currentTarget.value)
+																	}
+																/>
+															) : (
+																<button
+																	type='button'
+																	className='ui-icon-button git-history-action-btn'
+																	data-variant='subtle'
+																	aria-label={
+																		labels[entry.oid]
+																			? t('Edit label')
+																			: t('Label this version')
+																	}
+																	title={
+																		labels[entry.oid]
+																			? t('Edit label')
+																			: t('Label this version')
+																	}
+																	onClick={() => setEditingLabelOid(entry.oid)}
+																>
+																	<TagIcon />
+																</button>
+															)}
 															<button
 																type='button'
 																className='ui-icon-button git-history-action-btn'

@@ -51,7 +51,12 @@ interface LaTeXCompileButtonProps {
 	} | null;
 	shouldNavigateOnCompile?: boolean;
 	useSharedSettings?: boolean;
+	/** Shows "Recompile" and the last compile time beside the icon. */
+	showLabel?: boolean;
 }
+
+const formatCompileDuration = (ms: number): string =>
+	ms < 1000 ? `${Math.max(1, Math.round(ms / 100)) / 10} s` : `${(ms / 1000).toFixed(1)} s`;
 
 const BUSYTEX_ENGINES: Array<{ label: string; value: LaTeXEngine }> = [
 	{ label: 'pdfTeX (BusyTeX)', value: 'busytex-pdftex' },
@@ -69,10 +74,12 @@ const LaTeXCompileButton: React.FC<LaTeXCompileButtonProps> = ({
 	linkedFileInfo,
 	shouldNavigateOnCompile = false,
 	useSharedSettings = false,
+	showLabel = false,
 }) => {
 	const {
 		isCompiling,
 		isInitializing,
+		lastCompileDurationMs,
 		setIsInitializing,
 		isExporting,
 		compileDocument,
@@ -739,6 +746,20 @@ const LaTeXCompileButton: React.FC<LaTeXCompileButtonProps> = ({
 						</div>
 					) : (
 						<PlayIcon />
+					)}
+					{showLabel && (
+						<span className='compile-button-label'>
+							{isCompiling
+								? t('Compiling…')
+								: isInitializing
+									? t('Starting…')
+									: t('Recompile')}
+						</span>
+					)}
+					{showLabel && !isCompiling && lastCompileDurationMs != null && (
+						<span className='compile-button-time'>
+							{formatCompileDuration(lastCompileDurationMs)}
+						</span>
 					)}
 				</button>
 

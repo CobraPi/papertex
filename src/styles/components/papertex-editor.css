@@ -1,0 +1,117 @@
+/*
+ * PaperTeX editor layout. Inside .main-content the order is: the file panel
+ * (.sidebar-container), then .editor-container-outer holding the editor
+ * (.editor-container) and the output pane (.latex-output-container). The
+ * editor and the output share the space evenly, as in a split view, and the
+ * header's view toggle switches between split, editor-only and PDF-only
+ * (data-view on .main-content).
+ */
+
+.main-content[data-split='even'] .editor-container-outer > .editor-container {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.main-content[data-split='even']
+	.editor-container-outer
+	> .latex-output-container:not(.stacked):not(.collapsed).horizontal,
+.main-content[data-split='even']
+	.editor-container-outer
+	> .typst-output-container:not(.stacked):not(.collapsed).horizontal {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 300px;
+	max-width: none;
+	transition: none;
+}
+
+.main-content[data-split='even'] .latex-output-container > .resize-handle,
+.main-content[data-split='even'] .typst-output-container > .resize-handle {
+	display: none;
+}
+
+/* Editor only: no output pane. */
+.main-content[data-view='editor'] .latex-output-container,
+.main-content[data-view='editor'] .typst-output-container {
+	display: none;
+}
+
+/* PDF only: the output pane takes the full width. */
+.main-content[data-view='pdf'] > .sidebar-container,
+.main-content[data-view='pdf'] .editor-container {
+	display: none;
+}
+
+/* Recompile: the label and the time of the last compile sit beside the icon. */
+.header-compile-button .compile-button-label {
+	margin-left: 6px;
+}
+
+.header-compile-button .compile-button-time {
+	margin-left: 6px;
+	opacity: 0.7;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Logs view: the error list may shrink so the raw log and the output
+   files below it keep some room. */
+.latex-output-container .split-log-view > .visualizer-panel-wrapper {
+	flex: 0 1 auto;
+	min-height: 80px;
+}
+
+.latex-output-container .split-log-view > .visualizer-panel-wrapper > .visualizer-panel {
+	max-height: 100%;
+}
+
+.latex-output-container .split-log-view > .raw-log-panel {
+	flex: 1 1 120px;
+	min-height: 60px;
+}
+
+/* Output files: the list under the raw log in the logs view. */
+.output-files-panel {
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 auto;
+	max-height: 150px;
+	overflow-y: auto;
+	border-top: 1px solid var(--sidebar-border);
+}
+
+.output-files-header {
+	padding: 4px 10px;
+	font-size: var(--font-size-meta);
+	font-weight: 600;
+}
+
+.output-files-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.output-files-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 4px 0 10px;
+	font-size: var(--font-size-meta);
+}
+
+.output-files-row:hover {
+	background: var(--accent-background);
+}
+
+.output-files-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.output-files-size {
+	opacity: 0.7;
+	font-variant-numeric: tabular-nums;
+}

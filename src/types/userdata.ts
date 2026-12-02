@@ -141,6 +141,7 @@ export interface UserDataSettings {
 	offlineForceCollabOffline?: any;
 	offlineHideBanner?: any;
 	statusPageUrl?: any;
+	sharePageUrl?: any;
 	statusJsonUrl?: any;
 	storageWarningThreshold?: any;
 	storageMinimumFree?: any;

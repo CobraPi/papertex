@@ -1523,6 +1523,23 @@ export const MoonIcon: React.FC = () => (
 	</svg>
 );
 
+export const TagIcon: React.FC = () => (
+	<svg
+		xmlns='http://www.w3.org/2000/svg'
+		width='14'
+		height='14'
+		viewBox='0 0 24 24'
+		fill='none'
+		stroke='currentColor'
+		strokeWidth='2'
+		strokeLinecap='round'
+		strokeLinejoin='round'
+	>
+		<path d='M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l7.4 7.4a2 2 0 0 0 2.8 0l6.6-6.6a2 2 0 0 0 0-2.8L14 3.6a2 2 0 0 0-1.4-.6z' />
+		<circle cx='8.5' cy='8.5' r='1' />
+	</svg>
+);
+
 export const StarIcon: React.FC<{ filled?: boolean }> = ({
 	filled = false,
 }) => (
@@ -2528,6 +2545,22 @@ export const ToolbarTermListIcon: React.FC = () => (
 		<line x1='4' y1='6' x2='20' y2='6' />
 		<line x1='8' y1='12' x2='20' y2='12' />
 		<line x1='4' y1='18' x2='20' y2='18' />
+	</svg>
+);
+
+export const ToolbarSymbolPaletteIcon: React.FC = () => (
+	<svg
+		xmlns='http://www.w3.org/2000/svg'
+		width='14'
+		height='14'
+		viewBox='0 0 24 24'
+		fill='none'
+		stroke='currentColor'
+		strokeWidth='2'
+		strokeLinecap='round'
+		strokeLinejoin='round'
+	>
+		<path d='M4 20h5v-2.6a7 7 0 1 1 6 0V20h5' />
 	</svg>
 );
 

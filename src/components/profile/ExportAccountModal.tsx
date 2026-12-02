@@ -70,13 +70,13 @@ const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
 					</div>
 				)}
 
-				<div className='ui-message' data-tone='info'>
-					<p>
-						{t(
-							'Export your TeXlyre account data including projects, settings, and collaboration history.',
-						)}
-					</p>
-				</div>
+					<div className='ui-message' data-tone='info'>
+						<p>
+							{t(
+								'Export your PaperTeX data, including your projects and settings.',
+							)}
+						</p>
+					</div>
 
 				{showProjectSelection && (
 					<div className='export-scope-selection'>
@@ -119,7 +119,7 @@ const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
 							disabled={isExporting}
 						/>
 
-						<span>{t('Include documents and collaboration data')}</span>
+						<span>{t('Include documents')}</span>
 					</label>
 					<label className='checkbox-control'>
 						<input
@@ -157,7 +157,7 @@ const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
 
 				<div className='export-note ui-message' data-tone='info'>
 					{t(
-						'Exported data can be imported into any TeXlyre installation to restore your complete workspace.',
+						'Keep this file somewhere safe. Import it under Profile settings to restore your workspace, or to move your projects to another device.',
 					)}
 				</div>
 			</div>

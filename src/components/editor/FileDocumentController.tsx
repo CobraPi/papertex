@@ -5,11 +5,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { createNamedLogger } from '@/logging';
 import { EditorTabsProvider } from '../../contexts/EditorTabsContext';
 import { SearchProvider } from '../../contexts/SearchContext';
+import { useEditorView } from '../../services/EditorViewService';
 import { useEditorLayout } from '../../hooks/editor/useEditorLayout';
 import { useEditorNavigation } from '../../hooks/editor/useEditorNavigation';
 import { useEditorOutline } from '../../hooks/editor/useEditorOutline';
 import { useEditorOutput } from '../../hooks/editor/useEditorOutput';
 import { useAuth } from '../../hooks/useAuth';
+import { useAutoHistory } from '../../hooks/useAutoHistory';
 import { usePeerDocumentTracking } from '../../hooks/usePeerDocumentTracking';
 import type { Document } from '../../types/documents';
 import type { Project } from '../../types/projects';
@@ -50,6 +52,8 @@ const FileDocumentControllerContent: React.FC<FileDocumentControllerProps> = ({
 	targetFilePath,
 }) => {
 	const { getProjectById } = useAuth();
+	const projectId = sessionStorage.getItem('currentProjectId');
+	useAutoHistory(projectId);
 	const {
 		projectId: collabProjectId,
 		docsWithPeers,
@@ -57,6 +61,7 @@ const FileDocumentControllerContent: React.FC<FileDocumentControllerProps> = ({
 	} = usePeerDocumentTracking(docUrl);
 	const output = useEditorOutput();
 	const layout = useEditorLayout();
+	const editorView = useEditorView();
 	const navigation = useEditorNavigation({
 		documents,
 		selectedDocId,
@@ -95,6 +100,17 @@ const FileDocumentControllerContent: React.FC<FileDocumentControllerProps> = ({
 			moduleLog.error('Error loading project for export:', error);
 		}
 	};
+
+	// The editor menu starts a project export through this event.
+	useEffect(() => {
+		const handleExportRequest = () => {
+			const projectId = sessionStorage.getItem('currentProjectId');
+			if (projectId) handleExportCurrentProject(projectId);
+		};
+		document.addEventListener('trigger-project-export', handleExportRequest);
+		return () =>
+			document.removeEventListener('trigger-project-export', handleExportRequest);
+	}, []);
 
 	const handleSwitchToHistory = useCallback(() => {
 		setGitDiffView(null);
@@ -140,13 +156,15 @@ const FileDocumentControllerContent: React.FC<FileDocumentControllerProps> = ({
 		setLocalOpenDocument,
 	]);
 
-	const currentProjectId = sessionStorage.getItem('currentProjectId');
+	const currentProjectId = projectId;
 	const hideOutputs =
 		navigation.activeView === 'history' && gitDiffView !== null;
 
 	return (
 		<div
 			className='main-content'
+			data-split='even'
+			data-view={editorView}
 			data-mobile-outline-preview={
 				layout.hasOutlinePreview &&
 				navigation.activeView !== 'history' &&

@@ -6,6 +6,7 @@
 	--editor-background: #ffffff;
 	--editor-text: #333333;
 	--sidebar-background: #f8f9fa;
+	--pico-background: #f8f9fa;
 	--sidebar-border: #dfe3e6;
 	--text-color: #11191f;
 
@@ -19,6 +20,7 @@
 	--editor-background: #ffffff;
 	--editor-text: #11191f;
 	--sidebar-background: #f8f9fa;
+	--pico-background: #f8f9fa;
 	--sidebar-border: #e0e9f5;
 	--text-color: #11191f;
 }

@@ -7,7 +7,6 @@ import { generateRandomColor } from '../../utils/colorUtils';
 import { useAuth } from '../../hooks/useAuth';
 import { useChelys } from '../../hooks/useChelys';
 import type { User } from '../../types/auth';
-import ChelysConnectionSection from './ProfileChelysConnectionSection';
 
 interface ProfileAccountIdentitySectionProps {
 	isOpen: boolean;
@@ -263,8 +262,6 @@ const ProfileAccountIdentitySection: React.FC<
 					{isSubmitting ? t('Saving...') : t('Save Changes')}
 				</button>
 			</div>
-
-			<ChelysConnectionSection isSubmitting={isSubmitting} />
 		</form>
 	);
 };
