@@ -7,7 +7,7 @@ const LoadingScreen: React.FC = () => {
 	return (
 		<div className='ui-loading-state' data-fill='true'>
 			<div className='loading-spinner' />
-			<p>{t('Loading TeXlyre...')}</p>
+				<p>{t('Loading PaperTeX...')}</p>
 		</div>
 	);
 };

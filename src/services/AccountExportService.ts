@@ -200,25 +200,25 @@ class AccountExportService {
 			let fileName: string;
 			if (options.fileName) {
 				fileName = `${options.fileName.replace(/[/\?%*:|"<>]/g, '-')}.zip`;
-			} else if (options.includeAccount) {
-				fileName = options.projectIds
-					? `texlyre-project-export-${timestamp}.zip`
-					: `texlyre-account-export-${timestamp}.zip`;
-			} else {
-				if (options.format === 'files-only' && options.isSingleProjectExport) {
-					const projectName =
-						Array.from(unifiedData.projectData.values())[0]?.metadata.name ||
-						'project';
-					const sanitizedName = projectName.replace(/[/\\?%*:|"<>]/g, '-');
-					fileName = `${sanitizedName}.zip`;
+				} else if (options.includeAccount) {
+					fileName = options.projectIds
+						? `papertex-project-export-${timestamp}.zip`
+						: `papertex-account-export-${timestamp}.zip`;
 				} else {
-					const formatSuffix =
-						options.format === 'files-only'
-							? 'latex-files'
-							: 'texlyre-projects-';
-					fileName = `${formatSuffix}-${timestamp}.zip`;
+					if (options.format === 'files-only' && options.isSingleProjectExport) {
+						const projectName =
+							Array.from(unifiedData.projectData.values())[0]?.metadata.name ||
+							'project';
+						const sanitizedName = projectName.replace(/[/\\?%*:|"<>]/g, '-');
+						fileName = `${sanitizedName}.zip`;
+					} else {
+						const formatSuffix =
+							options.format === 'files-only'
+								? 'latex-files'
+								: 'papertex-projects';
+						fileName = `${formatSuffix}-${timestamp}.zip`;
+					}
 				}
-			}
 
 			saveAs(zipBlob, fileName);
 		} catch (error) {

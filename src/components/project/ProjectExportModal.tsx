@@ -159,9 +159,9 @@ const ProjectExportModal: React.FC<ProjectExportModalProps> = ({
 							<div className='ui-stack' data-gap='xs'>
 								<strong>{t('Files Only')}</strong>
 								<p className='ui-note'>
-									{t(
-										'Export only the files from your projects in a simple folder structure. Compatible with any application.',
-									)}
+										{t(
+											'Export only the files from your projects in a simple folder structure. Compatible with any application, including Overleaf.',
+										)}
 								</p>
 							</div>
 						</label>

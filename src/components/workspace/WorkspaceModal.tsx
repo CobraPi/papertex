@@ -190,7 +190,7 @@ const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 					</label>
 					<p className='ui-note'>
 						{t(
-							'Remove TeXlyre annotation markers from mirrored folder files. Turn this off to mirror the exact annotated text.',
+								'Remove PaperTeX annotation markers from mirrored folder files. Turn this off to mirror the exact annotated text.',
 						)}
 					</p>
 

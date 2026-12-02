@@ -275,45 +275,45 @@ const BrowserStorageSection: React.FC<BrowserStorageSectionProps> = ({
 		}
 	};
 
-	const persistenceHelp = !isStandalone
-		? t(
-				'Install TeXlyre as an app to enable this option. Your projects are still saved locally in this browser.',
-			)
-		: t(
-				'Your browser does not support protecting local data from automatic deletion.',
-			);
+		const persistenceHelp = !isStandalone
+			? t(
+					'Install PaperTeX as an app to enable this option. Your projects are still saved locally in this browser.',
+				)
+			: t(
+					'Your browser does not support protecting local data from automatic deletion.',
+				);
 
-	const protectedStorageHelp = (
-		<>
-			<p>
-				{t(
-					'TeXlyre cannot disable persistent storage after your browser grants it.',
-				)}
-			</p>
-			<p>
-				{t('Detected browser:')} <strong>{browserName}</strong>
-			</p>
-			<p>
-				{t(
-					'Use your browser settings to clear TeXlyre site data. This deletes local projects and other local TeXlyre data, so export anything you need first.',
-				)}
-			</p>
-			<p>
-				<a
-					href={browserStorageHelp.storageUrl}
-					target='_blank'
-					rel='noopener noreferrer'
-				>
-					{t('Open {browser} site-data instructions', {
-						browser: browserName,
-					})}
-				</a>
-			</p>
-			{isStandalone && browserStorageHelp.appUrl && (
+		const protectedStorageHelp = (
+			<>
 				<p>
 					{t(
-						'Installed Chromium apps may receive persistent storage again while they remain installed. To fully return to best-effort storage, uninstall the TeXlyre app as well.',
-					)}{' '}
+						'PaperTeX cannot disable persistent storage after your browser grants it.',
+					)}
+				</p>
+				<p>
+					{t('Detected browser:')} <strong>{browserName}</strong>
+				</p>
+				<p>
+					{t(
+						'Use your browser settings to clear PaperTeX site data. This deletes local projects and other local PaperTeX data, so export anything you need first.',
+					)}
+				</p>
+				<p>
+					<a
+						href={browserStorageHelp.storageUrl}
+						target='_blank'
+						rel='noopener noreferrer'
+					>
+						{t('Open {browser} site-data instructions', {
+							browser: browserName,
+						})}
+					</a>
+				</p>
+				{isStandalone && browserStorageHelp.appUrl && (
+					<p>
+						{t(
+							'Installed Chromium apps may receive persistent storage again while they remain installed. To fully return to best-effort storage, uninstall the PaperTeX app as well.',
+						)}{' '}
 					<a
 						href={browserStorageHelp.appUrl}
 						target='_blank'
@@ -456,7 +456,7 @@ const BrowserStorageSection: React.FC<BrowserStorageSectionProps> = ({
 						<strong>
 							{t('Browser: ')} {browserName}
 						</strong>
-						<p>{t('Manage or delete TeXlyre data stored by this browser.')}</p>
+							<p>{t('Manage or delete PaperTeX data stored by this browser.')}</p>
 						<a
 							href={browserStorageHelp.storageUrl}
 							target='_blank'

@@ -9,11 +9,21 @@ import ReviewItem from './ReviewItem';
 
 interface ReviewPanelProps {
 	className?: string;
+	/**
+	 * 'side' pins each change beside its document line and scrolls with the
+	 * editor. 'dock' lists changes in document order, for a panel that sits
+	 * under the editor where line positions are not visible.
+	 */
+	layout?: 'side' | 'dock';
 }
 
 const CARD_GAP = 8;
 
-const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
+const ReviewPanel: React.FC<ReviewPanelProps> = ({
+	className = '',
+	layout = 'side',
+}) => {
+	const docked = layout === 'dock';
 	const {
 		reviews,
 		showReviews,
@@ -120,15 +130,18 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 		[],
 	);
 
-	const visibleReviews = useMemo(
-		() =>
-			reviews.filter(
-				(review) => review.resolved === (activeTab === 'resolved'),
-			),
-		[reviews, activeTab],
-	);
+	const visibleReviews = useMemo(() => {
+		const matching = reviews.filter(
+			(review) => review.resolved === (activeTab === 'resolved'),
+		);
+		return docked
+			? [...matching].sort(
+					(a, b) => a.docTop - b.docTop || a.line - b.line,
+				)
+			: matching;
+	}, [reviews, activeTab, docked]);
 
-	const layout = useMemo(() => {
+	const cardLayout = useMemo(() => {
 		void heightVersion;
 
 		const tops: Record<string, number> = {};
@@ -151,6 +164,9 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 	}, [visibleReviews, heightVersion]);
 
 	useEffect(() => {
+		// A docked panel lists changes; it does not follow the editor's scroll.
+		if (docked) return;
+
 		const followEditor = (event: Event) => {
 			const track = trackRef.current;
 			const content = contentRef.current;
@@ -177,7 +193,7 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 		document.addEventListener('reviews-changed', followEditor);
 
 		return () => document.removeEventListener('reviews-changed', followEditor);
-	}, []);
+	}, [docked]);
 
 	useEffect(() => {
 		document.dispatchEvent(
@@ -203,21 +219,27 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 	}
 
 	return (
-		<div className={`review-panel ui-panel ${className}`} data-role='thread'>
+		<div
+			className={`review-panel ui-panel ${className}`}
+			data-role='thread'
+			data-layout={layout}
+		>
 			<div className='ui-panel-header' data-role='thread' data-shrink='true'>
 				<div className='ui-panel-heading ui-toolbar' data-gap='sm'>
 					<h3 className='ui-panel-title'>{t('Changes')}</h3>
-					<button
-						type='button'
-						className='review-sync-button ui-icon-button'
-						data-variant='ghost'
-						data-size='sm'
-						onClick={resetScrollSync}
-						title={t('Reset review panel position')}
-						aria-label={t('Reset review panel position')}
-					>
-						<RefreshIcon />
-					</button>
+					{!docked && (
+						<button
+							type='button'
+							className='review-sync-button ui-icon-button'
+							data-variant='ghost'
+							data-size='sm'
+							onClick={resetScrollSync}
+							title={t('Reset review panel position')}
+							aria-label={t('Reset review panel position')}
+						>
+							<RefreshIcon />
+						</button>
+					)}
 				</div>
 
 				<div className='ui-tab-list' data-role='panel' data-variant='switcher'>
@@ -269,16 +291,22 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 				data-overflow='y'
 				data-position='relative'
 				ref={contentRef}
-				onScroll={() => {
-					const content = contentRef.current;
-					if (!content) return;
+				onScroll={
+					docked
+						? undefined
+						: () => {
+								const content = contentRef.current;
+								if (!content) return;
 
-					if (Math.abs(content.scrollTop - syncedScrollRef.current) > 1) {
-						manualScrollOffsetRef.current =
-							content.scrollTop - editorScrollRef.current;
-						syncedScrollRef.current = content.scrollTop;
-					}
-				}}
+								if (
+									Math.abs(content.scrollTop - syncedScrollRef.current) > 1
+								) {
+									manualScrollOffsetRef.current =
+										content.scrollTop - editorScrollRef.current;
+									syncedScrollRef.current = content.scrollTop;
+								}
+							}
+				}
 			>
 				{visibleReviews.length === 0 ? (
 					<div className='no-reviews ui-empty-state'>
@@ -290,13 +318,23 @@ const ReviewPanel: React.FC<ReviewPanelProps> = ({ className = '' }) => {
 					<div
 						className='review-panel-track'
 						ref={trackRef}
-						style={{ height: `${Math.max(layout.height, documentHeight)}px` }}
+						style={
+							docked
+								? undefined
+								: {
+										height: `${Math.max(cardLayout.height, documentHeight)}px`,
+									}
+						}
 					>
 						{visibleReviews.map((review) => (
 							<ReviewItem
 								key={review.id}
 								review={review}
-								top={layout.tops[review.id] ?? review.docTop}
+								top={
+									docked
+										? undefined
+										: (cardLayout.tops[review.id] ?? review.docTop)
+								}
 								ref={getItemRef(review.id)}
 								acceptReview={acceptReview}
 								rejectReview={rejectReview}

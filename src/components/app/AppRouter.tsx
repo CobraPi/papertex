@@ -323,6 +323,41 @@ const AppRouter: React.FC = () => {
 		return () => window.removeEventListener('popstate', handlePopState);
 	}, [resolveViewFromHash]);
 
+	// The editor opens with one project: its file store, working directory,
+	// and compiled output all belong to that project and cannot be swapped
+	// while it is showing. Another project arriving in its place (browser
+	// history, a project shared to the app) opens fresh instead, as from the
+	// dashboard: its id is recorded first, so the fresh page restores that
+	// project's open tabs and settings rather than the previous project's.
+	const openDocUrlRef = useRef<YjsDocUrl | null>(null);
+	useEffect(() => {
+		if (currentView !== 'editor') {
+			openDocUrlRef.current = null;
+			return;
+		}
+
+		const previous = openDocUrlRef.current;
+		openDocUrlRef.current = docUrl;
+
+		if (!previous || !docUrl || previous === docUrl) return;
+
+		void (async () => {
+			try {
+				const project = (await getProjects()).find(
+					(candidate) => candidate.docUrl === docUrl,
+				);
+				if (project) {
+					sessionStorage.setItem('currentProjectId', project.id);
+				} else {
+					sessionStorage.removeItem('currentProjectId');
+				}
+			} catch {
+				sessionStorage.removeItem('currentProjectId');
+			}
+			window.location.reload();
+		})();
+	}, [currentView, docUrl, getProjects]);
+
 	useEffect(() => {
 		const checkAndCreateProject = async () => {
 			if (isAuthenticated && !isInitializing && docUrl) {

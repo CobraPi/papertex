@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import { PluginHeader } from '@/components/common/PluginHeader';
 import { formatFileSize } from '@/utils/fileUtils';
 import { applyMediaKey } from '@/utils/mediaKeyboardUtils';
+import { sourceMapHighlightTop } from '@/utils/sourceMapHighlight';
 import {
 	ChevronLeftIcon,
 	ChevronRightIcon,
@@ -1064,7 +1065,11 @@ const CanvasRenderer: React.FC<RendererProps> = ({
 				if (nextHighlight) {
 					document.dispatchEvent(
 						new CustomEvent('canvas-renderer-navigate', {
-							detail: { page: nextHighlight.page },
+							// The line itself, so a long page scrolls to it.
+							detail: {
+								page: nextHighlight.page,
+								y: sourceMapHighlightTop(nextHighlight.rects),
+							},
 						}),
 					);
 				}
@@ -1205,7 +1210,9 @@ const CanvasRenderer: React.FC<RendererProps> = ({
 
 	useEffect(() => {
 		const handleNavigate = (event: Event) => {
-			const page = Number((event as CustomEvent).detail?.page);
+			const detail = (event as CustomEvent).detail ?? {};
+			const page = Number(detail.page);
+			const y = Number(detail.y);
 
 			if (!Number.isFinite(page) || page < 1 || page > numPagesRef.current) {
 				return;
@@ -1214,7 +1221,12 @@ const CanvasRenderer: React.FC<RendererProps> = ({
 			if (containerRef.current?.offsetParent === null) return;
 
 			requestAnimationFrame(() => {
-				goToPage(page);
+				// With a line to show, land it a third of the way down the
+				// pane; otherwise start at the top of the page.
+				const pane = scrollContainerRef.current;
+				const lead =
+					pane && scrollView ? pane.clientHeight / 3 / scale : 0;
+				goToPage(page, Number.isFinite(y) ? y - lead : 0);
 				renderVisiblePages();
 			});
 		};
@@ -1224,7 +1236,7 @@ const CanvasRenderer: React.FC<RendererProps> = ({
 		return () => {
 			document.removeEventListener('canvas-renderer-navigate', handleNavigate);
 		};
-	}, [goToPage, renderVisiblePages]);
+	}, [goToPage, renderVisiblePages, scale, scrollView]);
 
 	useEffect(() => {
 		const handleFullscreenChange = () => {

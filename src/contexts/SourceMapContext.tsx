@@ -24,6 +24,7 @@ import { useTypst } from '../hooks/useTypst';
 import { useSettings } from '../hooks/useSettings';
 import { useProperties } from '../hooks/useProperties';
 import { gotoEditor, type EditorTarget } from '../utils/editorNavigator';
+import { sourceMapHighlightTop } from '../utils/sourceMapHighlight';
 
 const moduleLog = createNamedLogger('SourceMapContext');
 
@@ -65,6 +66,14 @@ export const SourceMapProvider: React.FC<SourceMapProviderProps> = ({
 		if (activeCompiler === 'typst') return typstSourceMapService;
 		return null;
 	}, [activeCompiler]);
+
+	useEffect(() => {
+		// A source map describes the output it was built with. This provider
+		// opens without output, so a map left by an earlier project must not
+		// answer for this one.
+		latexSourceMapService.clear();
+		typstSourceMapService.clear();
+	}, []);
 
 	useEffect(() => {
 		if (propertiesRegistered.current) return;
@@ -231,7 +240,11 @@ export const SourceMapProvider: React.FC<SourceMapProviderProps> = ({
 
 			document.dispatchEvent(
 				new CustomEvent('canvas-renderer-navigate', {
-					detail: { page: result.page },
+					// The line itself, so a long page scrolls to it.
+					detail: {
+						page: result.page,
+						y: sourceMapHighlightTop(result.rects),
+					},
 				}),
 			);
 		},

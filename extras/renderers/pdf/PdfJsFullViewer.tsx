@@ -20,6 +20,7 @@ import {
 	createLatexPdfInteractionManager,
 } from './latexInteraction';
 import { createNamedLogger } from '@/logging';
+import { sourceMapHighlightTop } from '@/utils/sourceMapHighlight';
 const moduleLog = createNamedLogger('PdfJsFullViewer');
 
 type Highlight = {
@@ -98,6 +99,9 @@ function clearHighlight(root: HTMLElement | null): void {
 	});
 }
 
+/** Vertical room to leave around a highlighted line before scrolling to it. */
+const HIGHLIGHT_MARGIN_PX = 24;
+
 function renderHighlight(pdfViewer: any, highlight: Highlight): void {
 	const root = pdfViewer?.viewer as HTMLElement | undefined;
 	clearHighlight(root || null);
@@ -152,6 +156,7 @@ export const PdfJsFullViewer = forwardRef<PdfJsFullViewerHandle, Props>(
 		const pendingScaleRef = useRef<number | null>(null);
 		const scrollCorrectionPageRef = useRef<number | null>(null);
 		const scaleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+		const pendingHighlightScrollRef = useRef(false);
 		const pageSizesRef = useRef<Map<number, PageSize>>(new Map());
 		const suppressPageChangeUntilRef = useRef(0);
 
@@ -218,10 +223,10 @@ export const PdfJsFullViewer = forwardRef<PdfJsFullViewerHandle, Props>(
 				container.getBoundingClientRect().top -
 				8;
 
-			if (Math.abs(delta) > 1) container.scrollTop += delta;
-		}, []);
+		if (Math.abs(delta) > 1) container.scrollTop += delta;
+	}, []);
 
-		const isViewerReady = useCallback(
+	const isViewerReady = useCallback(
 			(): boolean =>
 				Boolean(pdfViewerRef.current) &&
 				readyRef.current &&
@@ -281,6 +286,44 @@ export const PdfJsFullViewer = forwardRef<PdfJsFullViewerHandle, Props>(
 			},
 			[pdfDocument, isViewerReady, scrollToPageDom, scrollView],
 		);
+
+	const scrollHighlightIntoView = useCallback(
+		(pdfViewer: any, highlight: Highlight): boolean => {
+			if (!highlight) return false;
+
+			const container = containerRef.current;
+			const pageDiv = getPageDiv(pdfViewer, highlight.page);
+			const viewport = pdfViewer?._pages?.[highlight.page - 1]?.viewport;
+			const top = sourceMapHighlightTop(highlight.rects);
+			if (!container || !pageDiv || !viewport || top === null) {
+				return false;
+			}
+
+			if (!scrollView) {
+				setViewerPage(highlight.page);
+				return true;
+			}
+
+			// The page div's padding box holds the canvas; its border sits outside.
+			const pageRect = pageDiv.getBoundingClientRect();
+			const containerRect = container.getBoundingClientRect();
+			const highlightTop =
+				pageRect.top + pageDiv.clientTop + top * viewport.scale;
+			const highlightBottom =
+				highlightTop +
+				Math.max(highlight.rects[0].height, 1) * viewport.scale;
+			const visibleTop = containerRect.top + HIGHLIGHT_MARGIN_PX;
+			const visibleBottom = containerRect.bottom - HIGHLIGHT_MARGIN_PX;
+			if (highlightTop >= visibleTop && highlightBottom <= visibleBottom) {
+				return true;
+			}
+
+			container.scrollTop +=
+				highlightTop - containerRect.top - container.clientHeight / 3;
+			return true;
+		},
+		[scrollView, setViewerPage],
+	);
 
 		const setViewerScale = useCallback(
 			(nextScale: unknown): void => {
@@ -508,12 +551,23 @@ export const PdfJsFullViewer = forwardRef<PdfJsFullViewerHandle, Props>(
 						collectPageSize(pageNumber);
 						renderHighlight(pdfViewer, propsRef.current.highlight);
 
-						if (scrollCorrectionPageRef.current === pageNumber) {
-							scrollCorrectionPageRef.current = null;
-							scrollToPageDom(pageNumber);
-						}
+							if (scrollCorrectionPageRef.current === pageNumber) {
+								scrollCorrectionPageRef.current = null;
+								scrollToPageDom(pageNumber);
+							}
 
-						startLatexInteractions();
+							if (
+								pendingHighlightScrollRef.current &&
+								propsRef.current.highlight?.page === pageNumber &&
+								scrollHighlightIntoView(
+									pdfViewer,
+									propsRef.current.highlight,
+								)
+							) {
+								pendingHighlightScrollRef.current = false;
+							}
+
+							startLatexInteractions();
 					},
 				);
 
@@ -603,11 +657,20 @@ export const PdfJsFullViewer = forwardRef<PdfJsFullViewerHandle, Props>(
 			setViewerScale(scale);
 		}, [scale, setViewerScale]);
 
-		useEffect(() => {
-			const pdfViewer = pdfViewerRef.current;
-			if (!pdfViewer) return;
-			renderHighlight(pdfViewer, highlight);
-		}, [highlight]);
+	useEffect(() => {
+		const pdfViewer = pdfViewerRef.current;
+		if (!pdfViewer) return;
+		renderHighlight(pdfViewer, highlight);
+		// A new highlight is a jump: bring its line into view once its page can
+		// be measured, and not again on later redraws.
+		pendingHighlightScrollRef.current = false;
+		if (highlight) {
+			pendingHighlightScrollRef.current = !scrollHighlightIntoView(
+				pdfViewer,
+				highlight,
+			);
+		}
+	}, [highlight, scrollHighlightIntoView]);
 
 		useEffect(() => {
 			const pdfViewer = pdfViewerRef.current;

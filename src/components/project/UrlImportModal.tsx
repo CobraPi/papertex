@@ -64,7 +64,7 @@ const UrlImportModal: React.FC<UrlImportModalProps> = ({
 			description: t(
 				'Proxy URL to prepend ONLY to repository ZIP downloads to circumvent CORS policy (optional)',
 			),
-			defaultValue: 'https://proxy.texlyre.org/?url=',
+				defaultValue: '',
 			onChange: (value) => {
 				setRepositoryProxyUrl(value as string);
 			},

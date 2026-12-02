@@ -971,7 +971,9 @@ const EditorContent: React.FC<{
 					)}
 				</div>
 
-				{!isViewOnly && <ReviewPanel className='editor-review-panel' />}
+				{!isViewOnly && (
+					<ReviewPanel className='editor-review-panel' layout='dock' />
+				)}
 				{!isViewOnly && <CommentPanel className='editor-comment-panel' />}
 				{!isViewOnly && <BibliographyPanel className='editor-lsp-panel' />}
 			</div>

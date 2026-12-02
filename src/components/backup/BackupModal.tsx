@@ -530,7 +530,7 @@ const BackupModal: React.FC<BackupModalProps> = ({
 						<div>
 							<p>
 								{t(
-									'File system backup creates a copy of your local TeXlyre data on your PC that you can sync with cloud storage:',
+										'File system backup creates a copy of your local PaperTeX data on your PC that you can sync with cloud storage:',
 								)}
 							</p>
 							<ul>

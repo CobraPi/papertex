@@ -62,7 +62,7 @@ const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
 	const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
 
 	const [templatesApiUrl, setTemplatesApiUrl] = useState(
-		'https://texlyre.github.io/texlyre-templates/api/templates.json',
+		'/craft-apps/papertex/data/templates.json',
 	);
 	const [templatesPerPage, setTemplatesPerPage] = useState(12);
 
@@ -72,7 +72,7 @@ const TemplateImportModal: React.FC<TemplateImportModalProps> = ({
 
 		const initialUrl =
 			(getSetting('templates-api-url')?.value as string) ??
-			'https://texlyre.github.io/texlyre-templates/api/templates.json';
+			'/craft-apps/papertex/data/templates.json';
 		const initialPerPage =
 			(getSetting('templates-per-page')?.value as number) ?? 12;
 

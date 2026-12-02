@@ -29,8 +29,25 @@
 	right: var(--space-sm);
 }
 
+/* A docked panel lists changes in document order instead of pinning each
+   one beside its document line. */
+.review-panel[data-layout='dock'] .review-panel-track {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+	padding-block: var(--space-sm);
+}
+
+.review-panel[data-layout='dock'] .review-item {
+	position: relative;
+	left: auto;
+	right: auto;
+}
+
 .review-diff {
 	width: 100%;
+	/* The theme centres button content; a change reads from the left edge. */
+	justify-content: flex-start;
 	margin: 0 0 var(--space-sd);
 	padding: 0;
 	border: 0;

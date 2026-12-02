@@ -121,3 +121,28 @@
 	flex: none;
 	width: auto;
 }
+
+/* Review, comments, and bibliography open as drawers under the code editor,
+   not as side panels that squeeze the code to a few columns while the editor
+   shares the window with the PDF. Each drawer sizes to its content up to 40%
+   of the column, and the list inside it scrolls. */
+.editor-main-container {
+	flex-direction: column;
+}
+
+.editor-main-container > .editor-wrapper {
+	flex: 1 1 0%;
+	/* Drawers shrink before the code does, however many are open. */
+	min-height: 160px;
+}
+
+.editor-main-container > .ui-panel[data-role="thread"],
+.editor-main-container > .ui-panel[data-role="bibliography"] {
+	flex: 0 1 auto;
+	width: 100%;
+	height: auto;
+	max-height: 40%;
+	border-left: none;
+	border-top: 1px solid var(--accent-border);
+	box-shadow: none;
+}
