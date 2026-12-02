@@ -27,6 +27,7 @@ interface EditorMenuProps {
 	onOpenBackup: () => void;
 	onOpenProfile: () => void;
 	onOpenGitSync: () => void;
+	onOpenDropbox: () => void;
 }
 
 interface MenuEntry {
@@ -46,6 +47,7 @@ const EditorMenu: React.FC<EditorMenuProps> = ({
 	onOpenBackup,
 	onOpenProfile,
 	onOpenGitSync,
+	onOpenDropbox,
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const buttonRef = useRef<HTMLButtonElement>(null);
@@ -96,6 +98,11 @@ const EditorMenu: React.FC<EditorMenuProps> = ({
 					icon: GitRemoteIcon,
 					run: onOpenGitSync,
 				},
+					{
+						label: t('Dropbox sync…'),
+						icon: SyncIcon,
+						run: onOpenDropbox,
+					},
 			],
 		},
 		{

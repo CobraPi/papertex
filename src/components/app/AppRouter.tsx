@@ -9,6 +9,7 @@ import {
 	Suspense,
 } from 'react';
 
+import { t } from '@/i18n';
 import { createNamedLogger } from '@/logging';
 import { useAuth } from '../../hooks/useAuth';
 import { useDiskFiles } from '../../hooks/useDiskFiles';
@@ -30,6 +31,7 @@ import { extractTempPrf } from '../../utils/chelysWebauthn';
 import AuthApp from './AuthApp';
 import EditorApp from './EditorApp';
 import LoadingScreen from './LoadingScreen';
+import { dropboxAuthService } from '../../services/DropboxAuthService';
 import ProjectDashboard from './ProjectDashboard';
 import PrivacyModal from '../common/PrivacyModal';
 import ShareTargetModal from '../project/ShareTargetModal';
@@ -108,6 +110,43 @@ const AppRouter: React.FC = () => {
 	);
 
 	const processedProjectHashRef = useRef<string | null>(null);
+
+	// Dropbox sends the browser back with ?code=…&state=… after sign-in.
+	const [finishingDropbox, setFinishingDropbox] = useState(() => {
+		const params = new URLSearchParams(window.location.search);
+		return !!params.get('code') && !!params.get('state');
+	});
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		const code = params.get('code');
+		const state = params.get('state');
+		if (!code || !state) return;
+
+		void (async () => {
+			// Take the code out of both address bars (the site page and this frame).
+			try {
+				window.history.replaceState(null, '', window.location.pathname);
+				if (window.parent !== window) {
+					window.parent.history.replaceState(null, '', window.parent.location.pathname);
+				}
+			} catch {
+				// The address bar keeps the code; it is single-use anyway.
+			}
+			const result = await dropboxAuthService.finishLogin(code, state);
+			if (result.ok) {
+				// The project syncs once it is open again.
+				sessionStorage.setItem('papertex-dropbox-sync-after-open', '1');
+				if (result.returnHash) window.location.hash = result.returnHash;
+			} else {
+				document.dispatchEvent(
+					new CustomEvent('toast-notification', {
+						detail: { type: 'error', message: result.error ?? '' },
+					}),
+				);
+			}
+			setFinishingDropbox(false);
+		})();
+	}, []);
 
 	const createProjectForDocument = useCallback(
 		async (
@@ -225,6 +264,7 @@ const AppRouter: React.FC = () => {
 	);
 
 	useEffect(() => {
+		if (finishingDropbox) return;
 		const hashUrl = window.location.hash.substring(1);
 
 		if (extractTempPrf(hashUrl)) {
@@ -270,6 +310,7 @@ const AppRouter: React.FC = () => {
 	}, [
 		isAuthenticated,
 		isInitializing,
+		finishingDropbox,
 		resolveViewFromHash,
 		createProjectFromUrl,
 	]);
@@ -462,6 +503,17 @@ const AppRouter: React.FC = () => {
 
 	if (isInitializing || isCreatingProject) {
 		return <LoadingScreen />;
+	}
+
+	if (finishingDropbox) {
+		return (
+			<div className='app-container'>
+				<div className='ui-loading-state' data-fill='true'>
+					<div className='loading-spinner' />
+					<p>{t('Connecting to Dropbox…')}</p>
+				</div>
+			</div>
+		);
 	}
 
 	if (isPdfViewerWindow && pdfViewerProjectId) {

@@ -44,6 +44,8 @@ import TypesetterInfo from '../common/TypesetterInfo';
 import WorkspaceStatusIndicator from '../workspace/WorkspaceStatusIndicator';
 import FileDocumentController from '../editor/FileDocumentController';
 import AssistantPanel from '../assistant/AssistantPanel';
+import DropboxSyncModal from '../project/DropboxSyncModal';
+import { useDropboxAutoSync } from '../../hooks/useDropboxAutoSync';
 import EditorMenu from '../editor/EditorMenu';
 import EditorViewToggle from '../editor/EditorViewToggle';
 import LaTeXCompileButton from '../output/LaTeXCompileButton';
@@ -119,6 +121,7 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 		useState(false);
 	const [showAutoBackupModal, setShowAutoBackupModal] = useState(false);
 	const [showShareModal, setShowShareModal] = useState(false);
+	const [showDropboxModal, setShowDropboxModal] = useState(false);
 	const [showGuestUpgradeModal, setShowGuestUpgradeModal] = useState(false);
 	const [isEditingMetadata, setIsEditingMetadata] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -193,6 +196,9 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 	const selectedDocument = doc?.documents?.find((d) => d.id === localDocId);
 	const projectName = doc?.projectMetadata?.name || 'Untitled Project';
 	const projectDescription = doc?.projectMetadata?.description || '';
+
+	// Dropbox: sync once after a sign-in returns here, then on schedule.
+	useDropboxAutoSync(storageProjectId, projectName);
 
 	const projectType = doc?.projectMetadata?.type || 'latex';
 	const projectTypeKnown = doc?.projectMetadata?.type !== undefined;
@@ -786,6 +792,7 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 								new CustomEvent('papertex-open-git-remote'),
 							)
 						}
+						onOpenDropbox={() => setShowDropboxModal(true)}
 					/>
 					<div
 						className='project-title-container'
@@ -919,6 +926,13 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 					simpleMode={true}
 				/>
 			</Modal>
+			<DropboxSyncModal
+				isOpen={showDropboxModal}
+				onClose={() => setShowDropboxModal(false)}
+				projectId={storageProjectId}
+				projectName={projectName}
+			/>
+
 			<ShareProjectModal
 				isOpen={showShareModal}
 				onClose={() => setShowShareModal(false)}

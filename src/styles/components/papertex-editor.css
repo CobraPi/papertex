@@ -115,3 +115,9 @@
 	opacity: 0.7;
 	font-variant-numeric: tabular-nums;
 }
+
+/* Buttons keep their text width inside stacked modals. */
+.modal-overlay .button.papertex-auto-width {
+	flex: none;
+	width: auto;
+}
