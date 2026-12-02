@@ -84,6 +84,7 @@ import {
 } from '../../contexts/EditorContext';
 import type { EditorSettings } from '../../types/editor';
 import { autoSaveService } from '../../services/AutoSaveService';
+import { editorContextService } from '../../services/EditorContextService';
 import { detectFileType, isBibFile } from '../../utils/fileUtils';
 import { collabService } from '../../services/CollabService';
 import { fileStoreService } from '../../services/FileStoreService';
@@ -328,6 +329,17 @@ export const useEditorView = (
 
 		return EditorView.updateListener.of((update: ViewUpdate) => {
 			if (update.docChanged && autoSaveRef.current) autoSaveRef.current();
+
+			// Keep the assistant's view of the editor (document, selection) current.
+			if (update.selectionSet || update.docChanged) {
+				editorContextService.update({
+					view: update.view,
+					fileName,
+					fileId: currentFileId,
+					documentId,
+					isEditingFile,
+				});
+			}
 
 			if (update.selectionSet) {
 				if (cursorUpdateTimeout) clearTimeout(cursorUpdateTimeout);
@@ -818,6 +830,13 @@ export const useEditorView = (
 		try {
 			const view = new EditorView({ state, parent: editorRef.current });
 			viewRef.current = view;
+			editorContextService.update({
+				view,
+				fileName,
+				fileId: currentFileId,
+				documentId,
+				isEditingFile,
+			});
 			applyEditorAppearance(view, editorSettings);
 
 			if (enableComments) {

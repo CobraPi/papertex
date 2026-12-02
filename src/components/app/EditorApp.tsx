@@ -36,12 +36,14 @@ import type { TypstOutputFormat } from '../../types/typst';
 import type { LaTeXEngine } from '../../types/latex';
 import type { ProjectType, ProjectGroup } from '../../types/projects';
 import BackupModal from '../backup/BackupModal';
-import { EditIcon, ProjectsIcon } from '../common/Icons';
+import { EditIcon, ProjectsIcon, SparklesIcon,
+} from '../common/Icons';
 import Modal from '../common/Modal';
 import ToastContainer from '../common/ToastContainer';
 import TypesetterInfo from '../common/TypesetterInfo';
 import WorkspaceStatusIndicator from '../workspace/WorkspaceStatusIndicator';
 import FileDocumentController from '../editor/FileDocumentController';
+import AssistantPanel from '../assistant/AssistantPanel';
 import EditorMenu from '../editor/EditorMenu';
 import EditorViewToggle from '../editor/EditorViewToggle';
 import LaTeXCompileButton from '../output/LaTeXCompileButton';
@@ -156,7 +158,37 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 
 	const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 	const [showSettings, setShowSettings] = useState(false);
+	const [showAssistant, setShowAssistant] = useState(() => {
+		try {
+			return localStorage.getItem('papertex-assistant-open') === '1';
+		} catch {
+			return false;
+		}
+	});
 	const [showPrivacy, setShowPrivacy] = useState(false);
+
+	const assistantEnabled =
+		(getSetting('assistant-enable')?.value as boolean | undefined) ?? true;
+
+	const toggleAssistant = (open?: boolean) => {
+		setShowAssistant((current) => {
+			const next = open ?? !current;
+			try {
+				localStorage.setItem('papertex-assistant-open', next ? '1' : '0');
+			} catch {
+				// Without storage the choice lasts for the session.
+			}
+			return next;
+		});
+	};
+
+	// Error Assist opens the assistant from the log's "Suggest fix" button.
+	useEffect(() => {
+		const open = () => toggleAssistant(true);
+		document.addEventListener('papertex-error-assist', open);
+		return () => document.removeEventListener('papertex-error-assist', open);
+		// biome-ignore lint/correctness/useExhaustiveDependencies: toggleAssistant only reads and writes storage.
+	}, []);
 
 	const selectedDocument = doc?.documents?.find((d) => d.id === localDocId);
 	const projectName = doc?.projectMetadata?.name || 'Untitled Project';
@@ -779,23 +811,40 @@ const EditorAppView: React.FC<EditorAppProps> = ({
 						className='header-share-button'
 						onOpenShareModal={() => setShowShareModal(true)}
 					/>
+					{assistantEnabled && (
+						<button
+							type='button'
+							className={`button ${showAssistant ? 'primary' : 'secondary'}`.trim()}
+							title={t('AI Assistant')}
+							aria-pressed={showAssistant}
+							onClick={() => toggleAssistant()}
+						>
+							<SparklesIcon />
+							<span>{t('AI')}</span>
+						</button>
+					)}
 				</div>
 			</header>
 
-			{doc?.documents && (
-				<FileDocumentController
-					documents={doc?.documents || []}
-					selectedDocId={localDocId}
-					onSelectDocument={handleSelectDocument}
-					onCreateDocument={handleCreateDocument}
-					onRenameDocument={handleRenameDocument}
-					onUpdateContent={handleUpdateContent}
-					content={selectedDocument?.content || ''}
-					docUrl={docUrl}
-					targetDocId={targetDocId}
-					targetFilePath={targetFilePath}
-				/>
-			)}
+			<div className='papertex-workspace'>
+				{doc?.documents && (
+					<FileDocumentController
+						documents={doc?.documents || []}
+						selectedDocId={localDocId}
+						onSelectDocument={handleSelectDocument}
+						onCreateDocument={handleCreateDocument}
+						onRenameDocument={handleRenameDocument}
+						onUpdateContent={handleUpdateContent}
+						content={selectedDocument?.content || ''}
+						docUrl={docUrl}
+						targetDocId={targetDocId}
+						targetFilePath={targetFilePath}
+					/>
+				)}
+				{assistantEnabled && showAssistant && (
+					<AssistantPanel onClose={() => toggleAssistant(false)} />
+				)}
+			</div>
 
 			<footer>
 				<div className='footer-status ui-actions'>

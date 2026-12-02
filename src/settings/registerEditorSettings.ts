@@ -31,6 +31,7 @@ export function useRegisterEditorSettings() {
 			'editor-spell-check',
 			'editor-mathlive-enable',
 			'editor-mathlive-preview-mode',
+			'assistant-enable',
 			'language',
 		]);
 
@@ -201,6 +202,19 @@ export function useRegisterEditorSettings() {
 				'Automatically indent new lines and continue LaTeX/Typst lists when pressing Enter',
 			),
 			defaultValue: initialAutoIndent,
+		});
+
+		registerSetting({
+			id: 'assistant-enable',
+			category: t('Viewers'),
+			subcategory: t('AI Assistant'),
+			type: 'checkbox',
+			label: t('Enable the AI assistant'),
+			description: t(
+				'Show the AI Assistant in the editor. It runs with your own AI provider key through practicalwebtools.com and sends only what you ask about.',
+			),
+			defaultValue:
+				(batchedSettings['assistant-enable'] as boolean | undefined) ?? true,
 		});
 
 		registerSetting({

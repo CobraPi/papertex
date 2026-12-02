@@ -172,6 +172,22 @@ const LaTeXVisualizer: React.FC<LoggerProps> = ({ log, onLineClick }) => {
 										{error.lineContent}
 									</pre>
 								)}
+								{error.type !== 'info' && (
+									<div className='log-diagnostic-actions'>
+										<button
+											type='button'
+											className='button secondary log-suggest-fix'
+											onClick={(event) => {
+												event.stopPropagation();
+												document.dispatchEvent(
+													new CustomEvent('papertex-error-assist', { detail: error }),
+												);
+											}}
+										>
+											{t('Suggest fix')}
+										</button>
+									</div>
+								)}
 							</li>
 						))}
 					</ul>

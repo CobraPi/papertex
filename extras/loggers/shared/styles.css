@@ -268,3 +268,12 @@
 		transition: none;
 	}
 }
+
+.log-diagnostic-actions {
+	margin-top: var(--space-xs);
+}
+
+.log-diagnostic-actions .button {
+	padding: 2px 10px;
+	font-size: var(--ui-log-body-font-size);
+}

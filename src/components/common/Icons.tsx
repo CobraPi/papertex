@@ -1523,6 +1523,23 @@ export const MoonIcon: React.FC = () => (
 	</svg>
 );
 
+export const SparklesIcon: React.FC = () => (
+	<svg
+		xmlns='http://www.w3.org/2000/svg'
+		width='14'
+		height='14'
+		viewBox='0 0 24 24'
+		fill='none'
+		stroke='currentColor'
+		strokeWidth='2'
+		strokeLinecap='round'
+		strokeLinejoin='round'
+	>
+		<path d='M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z' />
+		<path d='M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z' />
+	</svg>
+);
+
 export const TagIcon: React.FC = () => (
 	<svg
 		xmlns='http://www.w3.org/2000/svg'

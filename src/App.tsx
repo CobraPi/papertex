@@ -28,6 +28,7 @@ import './styles/components/codemirror.css';
 import './styles/components/conflicts.css';
 import './styles/components/file-explorer.css';
 import './styles/components/papertex-editor.css';
+import './styles/components/papertex-assistant.css';
 import './styles/components/project-dashboard.css';
 import './styles/components/resizable-panel.css';
 import './styles/components/toast.css';

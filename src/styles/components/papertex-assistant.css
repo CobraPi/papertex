@@ -1,0 +1,225 @@
+/*
+ * AI assistant: the editor's workspace row holds the editor (left) and the
+ * assistant dock (right). The dock is a column: provider pickers, context,
+ * the conversation, the input, and the tools.
+ */
+
+.papertex-workspace {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	gap: var(--space-xs);
+}
+
+.papertex-workspace > .main-content {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+}
+
+.assistant-panel {
+	flex: 0 0 360px;
+	width: 360px;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	border: 1px solid var(--sidebar-border);
+	border-radius: var(--radius-sm);
+	background: var(--sidebar-background);
+	color: var(--text-color);
+	font-size: var(--font-size-meta, 13px);
+}
+
+.assistant-panel .button {
+	flex: none;
+	width: auto;
+}
+
+.assistant-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--sidebar-border);
+}
+
+.assistant-title {
+	font-weight: 600;
+}
+
+.assistant-provider {
+	display: flex;
+	gap: 6px;
+	padding: 8px 10px 0;
+}
+
+.assistant-provider select {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.assistant-add-key {
+	margin: 8px 10px 0;
+}
+
+.assistant-panel > .ui-message {
+	margin: 8px 10px 0;
+}
+
+.assistant-context {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 8px 10px;
+}
+
+.assistant-log {
+	flex: 1 1 auto;
+	min-height: 80px;
+	overflow-y: auto;
+	padding: 8px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.assistant-message {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	border-radius: var(--radius-sm);
+	padding: 6px 8px;
+}
+
+.assistant-message.user {
+	background: var(--accent-background);
+	align-self: flex-end;
+	max-width: 92%;
+}
+
+.assistant-message.streaming {
+	opacity: 0.9;
+}
+
+.assistant-card {
+	border: 1px solid var(--sidebar-border);
+	border-radius: var(--radius-sm);
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.assistant-diff {
+	margin: 0;
+	max-height: 220px;
+	overflow: auto;
+	padding: 4px 6px;
+	border-radius: var(--radius-sm);
+	background: var(--editor-background);
+	color: var(--editor-text);
+}
+
+.assistant-diff-line {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.assistant-card .ui-actions {
+	flex-wrap: wrap;
+}
+
+.assistant-diff-line.added {
+	color: #4caf50;
+}
+
+.assistant-diff-line.removed {
+	color: #ef5350;
+}
+
+.assistant-error-line {
+	color: #ef5350;
+}
+
+.assistant-input {
+	display: flex;
+	gap: 6px;
+	padding: 8px 10px;
+	border-top: 1px solid var(--sidebar-border);
+}
+
+.assistant-input textarea {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 40px;
+	resize: vertical;
+	font: inherit;
+}
+
+.assistant-tools {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 10px;
+	border-top: 1px solid var(--sidebar-border);
+}
+
+.assistant-tool-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.assistant-tool-row input {
+	flex: 1 1 120px;
+	min-width: 0;
+}
+
+.assistant-tool-label {
+	width: 100%;
+	font-weight: 600;
+}
+
+.assistant-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.assistant-chips .button,
+.assistant-tool-row .button {
+	padding: 2px 8px;
+}
+
+.assistant-claims {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.assistant-claims li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.assistant-sources {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 8px;
+	border-top: 1px solid var(--sidebar-border);
+}
+
+.assistant-source {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
